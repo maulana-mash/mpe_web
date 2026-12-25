@@ -167,6 +167,7 @@ export function bindSiteHeaderEvents() {
     mobileNav.classList.toggle('is-open', isOpen);
     menuBtn.setAttribute('aria-expanded', String(isOpen));
     menuBtn.setAttribute('aria-label', isOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi');
+    menuBtn.innerHTML = icon(isOpen ? 'x' : 'menu', 'icon icon-lg');
     if (!isOpen && restoreFocus) {
       menuBtn.focus();
     }

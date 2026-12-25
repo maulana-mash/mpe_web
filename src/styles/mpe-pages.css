@@ -7,63 +7,60 @@
   position: relative;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem;
+  gap: 0.5rem;
   margin-block-end: 1.5rem;
+  padding-block-end: 0.85rem;
   border-bottom: 1px solid var(--border);
 }
 
 .mpe-filter-tab {
-  min-block-size: 44px;
-  padding: 0.55rem 0.9rem;
-  border: 0;
-  background: transparent;
+  min-block-size: 42px;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
   color: var(--ink-muted);
-  font-size: 0.875rem;
+  font-size: 0.86rem;
   font-weight: 600;
   line-height: 1.25;
-  transition: color 150ms ease-out;
+  cursor: pointer;
+  transition:
+    color 160ms ease-out,
+    background-color 180ms ease-out,
+    border-color 180ms ease-out,
+    box-shadow 180ms ease-out,
+    transform 130ms ease-out;
 }
 
 .mpe-filter-tab:hover {
-  color: var(--ink);
-}
-
-.mpe-filter-tab[aria-pressed='true'] {
   color: var(--primary);
-  anchor-name: --active-filter-tab;
+  border-color: var(--primary);
+  background: #f1f6f9;
 }
 
-.mpe-filter-tabs::before {
-  content: '';
-  position: absolute;
-  position-anchor: --active-filter-tab;
-  inset-block-end: -1px;
-  inset-inline-start: anchor(left);
-  inset-inline-end: anchor(right);
-  block-size: 2.5px;
-  background: var(--accent-cta);
-  pointer-events: none;
+.mpe-filter-tab:active {
+  transform: scale(0.95);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .mpe-filter-tabs::before {
-    transition: inset 200ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
+.mpe-filter-tab[aria-pressed='true'],
+.mpe-filter-tab.is-active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow:
+    inset 0 -2px 0 var(--accent-cta),
+    0 4px 12px -4px rgba(15, 57, 76, 0.35);
+}
+
+.mpe-filter-tab:focus-visible {
+  outline: 2px solid var(--accent-cta);
+  outline-offset: 2px;
 }
 
 @media (forced-colors: active) {
-  .mpe-filter-tabs::before {
-    background: CanvasText;
-  }
-}
-
-@supports not (position-anchor: --active-filter-tab) {
-  .mpe-filter-tabs::before {
-    display: none;
-  }
-
   .mpe-filter-tab[aria-pressed='true'] {
-    border-block-end: 2.5px solid var(--accent-cta);
+    outline: 2px solid CanvasText;
   }
 }
 
@@ -242,8 +239,12 @@
 
 .facility-thumb-btn[aria-pressed='true'] {
   border-color: var(--accent-cta);
-  outline: 1px solid var(--accent-cta);
-  outline-offset: -1px;
+  background: #fdf3ee;
+  box-shadow: 0 0 0 2px rgba(194, 72, 19, 0.22);
+}
+
+.facility-thumb-btn[aria-pressed='true'] span {
+  color: var(--accent-cta);
 }
 
 .facility-thumb-media {
@@ -394,12 +395,171 @@
   color: var(--ink-muted);
 }
 
+.section-bar-meta {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.partner-intro {
+  margin: 0 0 1.25rem;
+  max-width: 65ch;
+}
+
+/* Galeri 8 Logo & Nama Mitra Resmi (/tentang-kami/#mitra) */
+.partners-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.partner-card {
+  margin: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-outer);
+  padding: 1rem;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 0.75rem;
+  align-items: center;
+  text-align: center;
+  box-shadow: var(--shadow-soft-layered);
+  transition: border-color 180ms ease-out, transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease-out;
+}
+
+.partner-card:hover {
+  border-color: var(--primary);
+  transform: translateY(-2px);
+}
+
+.partner-logo-frame {
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.35rem;
+}
+
+.partner-logo-frame img {
+  max-width: 100%;
+  max-height: 68px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.partner-card figcaption {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink);
+  border-top: 1px solid var(--border);
+  padding-top: 0.6rem;
+  line-height: 1.3;
+}
+
+/* Sorotan 3 Ilustrasi Proses AI (/tentang-kami/) */
+.process-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+.process-gallery-card {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-outer);
+  overflow: hidden;
+  text-decoration: none;
+  color: var(--ink);
+  box-shadow: var(--shadow-soft-layered);
+  transition: border-color 180ms ease-out, transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease-out;
+}
+
+.process-gallery-card:hover {
+  border-color: var(--primary);
+  transform: translateY(-3px);
+}
+
+.process-gallery-media {
+  aspect-ratio: 16 / 10;
+  background: var(--studio-surface);
+  overflow: hidden;
+}
+
+.process-gallery-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.process-gallery-card:hover .process-gallery-media img {
+  transform: scale(1.03);
+}
+
+.process-gallery-body {
+  padding: 1rem 1.1rem 1.15rem;
+  display: grid;
+  gap: 0.35rem;
+  align-content: start;
+}
+
+.process-gallery-body h3 {
+  margin: 0;
+  font-size: 0.98rem;
+}
+
+.process-gallery-body p {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.48;
+  color: var(--ink-muted);
+}
+
+.process-gallery-note {
+  margin-top: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-inner);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes mpeFadeSlide {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .facility-acc-body:not([hidden]) {
+    animation: mpeFadeSlide 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .facility-main-frame img,
+  .facility-main-frame svg {
+    animation: mpeFadeSlide 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .is-note-updated {
+    animation: mpeFadeSlide 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
 @media (max-width: 1024px) {
   .catalog-studio-grid,
-  .workflow-grid {
+  .workflow-grid,
+  .partners-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .process-gallery-grid,
   .facilities-showcase,
   .detail-layout {
     grid-template-columns: 1fr;
@@ -411,5 +571,14 @@
   .workflow-grid,
   .facility-thumb-strip {
     grid-template-columns: 1fr;
+  }
+
+  .partners-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .partner-card {
+    padding: 0.75rem;
   }
 }

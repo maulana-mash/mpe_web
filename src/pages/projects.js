@@ -22,5 +22,8 @@ filterBar?.addEventListener('click', (e) => {
   });
   if (noteEl) {
     noteEl.textContent = SECTOR_NOTES[sector] || SECTOR_NOTES.all;
+    noteEl.classList.remove('is-note-updated');
+    void noteEl.offsetWidth;
+    noteEl.classList.add('is-note-updated');
   }
 });
