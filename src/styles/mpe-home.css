@@ -636,6 +636,7 @@
 }
 
 .studio-products-grid {
+  container-type: inline-size;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1.25rem;
@@ -643,10 +644,10 @@
 
 .studio-card {
   position: relative;
-  container-type: inline-size;
   display: grid;
   grid-template-rows: auto auto 1fr auto;
   gap: 0.55rem;
+  min-width: 0;
   background: var(--surface);
   border: 1px solid rgba(15, 57, 76, 0.1);
   border-radius: var(--radius-outer);
@@ -768,15 +769,15 @@
   color: var(--primary-ink);
 }
 
-/* Container-aware 2-column layout hanya bila kartu lebar & benar-benar memiliki media */
+/* Container-aware 2-column layout hanya untuk varian kartu lebar yang memiliki media */
 @container (min-width: 30rem) {
-  .studio-card:has(> figure) {
+  .studio-card.studio-card--wide:has(> figure) {
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
     grid-template-rows: auto 1fr auto;
     align-items: center;
   }
 
-  .studio-card:has(> figure) > figure {
+  .studio-card.studio-card--wide:has(> figure) > figure {
     grid-row: 1 / -1;
     height: 100%;
   }
