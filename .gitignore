@@ -1,0 +1,26 @@
+# Dependensi & hasil build
+node_modules/
+dist/
+.vercel/
+
+# Variabel lingkungan & kredensial lokal
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Log & berkas sementara OS/editor
+*.log
+debug.log
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Konfigurasi & data privat produksi (jangan pernah di-commit)
+public/api/config.php
+public/api/storage/*
+!public/api/storage/.htaccess
+server_private/pricing_rules.php
+server_private/shopee_listings.php
+server_private/admin_users.php
+server_private/storage/

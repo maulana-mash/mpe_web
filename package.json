@@ -1,0 +1,19 @@
+{
+  "name": "web-mentari-pagi-engineering",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5173",
+    "build": "vite build",
+    "preview": "vite preview --port 4173",
+    "test": "node --test tests/pricing-shipping.test.js tests/f1-foundation.test.js tests/f2-pages.test.js tests/f3-configurator.test.js tests/f4-pricing-security.test.js tests/f5-shipping.test.js tests/f6-quote-shopee.test.js tests/f7-all-products-seo.test.js tests/f8-release-audit.test.js",
+    "audit:release": "node scripts/release-audit.mjs"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  }
+}

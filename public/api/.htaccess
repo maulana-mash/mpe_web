@@ -1,0 +1,24 @@
+# Proteksi direktori API di Apache / LiteSpeed Hostinger
+Options -Indexes
+
+# Blokir akses HTTP langsung ke file konfigurasi dan bootstrap internal
+<FilesMatch "^(config\.php|config\.example\.php|_bootstrap\.php)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Blokir akses langsung ke file log/JSONL jika berada di folder ini
+<FilesMatch "\.(jsonl|log|bak|env)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

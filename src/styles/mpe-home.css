@@ -1,0 +1,1030 @@
+/* ==========================================================================
+   CV. Mentari Pagi Engineering | F1-Revisi Desain (01-Beranda.png + Modern Web Guidance)
+   Mencakup:
+   1. Cross-Document View Transitions (@view-transition)
+   2. Anchor Positioning sliding tab underline + fallback & forced-colors
+   3. Bright architectural studio lighting (in oklab) + layered soft shadows + drop-shadow
+   4. Fluid WCAG typography (rem/clamp max <= 2.5x min, min-block-size, balance/pretty)
+   5. Container-aware cards (@container, :has(> figure), subgrid, stretched link, :has(:checked))
+   6. Post-interaction validation helpers (:user-invalid + .user-invalid-fallback)
+   ========================================================================== */
+
+/* 1. Cross-Document View Transitions (MPA progressive enhancement) */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+:root {
+  --in-oklab: ;
+  --studio-surface: #eaeff3;
+  --studio-floor: #dde4ea;
+  --accent-cta: #c24813;
+  --accent-cta-hover: #a53b0e;
+  --shadow-soft-layered:
+    0 1px 2px rgba(15, 57, 76, 0.04),
+    0 8px 20px -10px rgba(15, 57, 76, 0.12),
+    0 20px 36px -24px rgba(15, 57, 76, 0.14);
+  --shadow-cta-layered:
+    0 1px 2px rgba(165, 59, 14, 0.24),
+    0 8px 18px -8px rgba(194, 72, 19, 0.42);
+  --shadow-floating-pill:
+    0 1px 2px rgba(15, 57, 76, 0.08),
+    0 6px 16px -6px rgba(15, 57, 76, 0.16);
+}
+
+@supports (background: linear-gradient(in oklab, white, black)) {
+  :root {
+    --in-oklab: in oklab;
+  }
+}
+
+/* ==========================================================================
+   Header Putih Solid, Logo Lokal MPE, & Navigasi Konsisten
+   ========================================================================== */
+.site-header {
+  view-transition-name: site-header;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.header-inner {
+  min-block-size: 4.5rem;
+}
+
+.brand-lockup {
+  min-width: 0;
+  gap: 0.75rem;
+}
+
+.brand-text {
+  min-width: 0;
+}
+
+.brand-text strong {
+  font-size: clamp(0.9rem, 0.85rem + 0.25vw, 1.02rem);
+  line-height: 1.2;
+}
+
+.brand-text span {
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+
+.mpe-logo-box {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-inner);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.mpe-logo-img,
+.mpe-logo-fallback,
+.mpe-logo-fallback-svg {
+  width: 42px;
+  height: 42px;
+  display: block;
+  object-fit: contain;
+}
+
+.site-nav {
+  gap: 1.5rem;
+}
+
+.site-nav a {
+  font-size: 0.9rem;
+  line-height: 1.3;
+  min-block-size: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding-inline: 0.25rem;
+  color: var(--ink-muted);
+}
+
+.site-nav a.is-active,
+.site-nav a[aria-current='page'] {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+
+.header-wa-btn {
+  min-block-size: 44px;
+  padding: 0.625rem 1.1rem;
+  line-height: 1.2;
+}
+
+.mobile-nav-wa {
+  margin-top: 0.5rem;
+  width: 100%;
+  min-block-size: 44px;
+}
+
+/* ==========================================================================
+   Beranda Konsep C: Bright Architectural Studio Stage (01-Beranda.png)
+   ========================================================================== */
+.hero-studio {
+  position: relative;
+  padding-block: 1.5rem 3.5rem;
+  border-bottom: 1px solid var(--border);
+  background:
+    radial-gradient(
+      ellipse 72% 78% at 74% 38%,
+      #ffffff 0%,
+      #f2f5f8 48%,
+      #e2e8ee 100%
+    );
+  background:
+    radial-gradient(
+      ellipse 72% 78% var(--in-oklab) at 74% 38%,
+      #ffffff 0%,
+      #f2f5f8 48%,
+      #e2e8ee 100%
+    );
+}
+
+/* 2. Anchor Positioning Tab Underline (Hybrid Dynamic: Produk 3D | Proses Fabrikasi | Proyek) */
+.hero-switcher-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  margin-block-end: 1.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.hero-tablist {
+  position: relative;
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 0.25rem;
+}
+
+.hero-tab-btn {
+  position: relative;
+  min-block-size: 44px;
+  padding: 0.625rem 1rem;
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  transition: color 160ms ease-out;
+}
+
+.hero-tab-btn:hover {
+  color: var(--ink);
+}
+
+.hero-tab-btn[aria-selected='true'] {
+  color: var(--primary);
+  anchor-name: --active-hero-tab;
+}
+
+.hero-tablist::before {
+  content: '';
+  position: absolute;
+  position-anchor: --active-hero-tab;
+  inset-block-end: -1px;
+  inset-inline-start: anchor(left);
+  inset-inline-end: anchor(right);
+  block-size: 2.5px;
+  border-radius: 2px;
+  background: var(--accent-cta);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-tablist::before {
+    transition: inset 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@media (forced-colors: active) {
+  .hero-tablist::before {
+    background: CanvasText;
+  }
+}
+
+@supports not (position-anchor: --active-hero-tab) {
+  .hero-tablist::before {
+    display: none;
+  }
+
+  .hero-tab-btn[aria-selected='true'] {
+    border-block-end: 2.5px solid var(--accent-cta);
+  }
+}
+
+.hero-manual-note {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.3;
+  color: var(--ink-muted);
+  padding-block: 0.4rem;
+}
+
+/* Tinggi panel stabil agar perpindahan 3 tab tidak melompat */
+.hero-panel-frame {
+  min-block-size: 460px;
+}
+
+.hero-panel-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  gap: 2.5rem;
+  align-items: center;
+}
+
+.hero-location {
+  margin: 0 0 0.875rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--ink-muted);
+}
+
+.hero-location .icon {
+  color: var(--primary);
+}
+
+.hero-studio h1,
+.hero-panel-title {
+  margin: 0 0 1rem;
+  font-size: clamp(1.85rem, 1.2rem + 2.75vw, 3.45rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  color: var(--ink);
+}
+
+.hero-lead {
+  margin: 0 0 1.75rem;
+  font-size: clamp(0.95rem, 0.92rem + 0.22vw, 1.08rem);
+  line-height: 1.58;
+  text-wrap: pretty;
+  max-width: 52ch;
+  color: var(--ink-muted);
+}
+
+.btn-hero-primary {
+  min-block-size: 48px;
+  padding: 0.75rem 1.4rem;
+  background: var(--accent-cta);
+  color: var(--accent-ink);
+  box-shadow: var(--shadow-cta-layered);
+  line-height: 1.2;
+}
+
+.btn-hero-primary:hover {
+  background: var(--accent-cta-hover);
+}
+
+.btn-hero-secondary {
+  min-block-size: 48px;
+  padding: 0.75rem 1.35rem;
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--border-strong);
+  line-height: 1.2;
+}
+
+.btn-hero-secondary:hover {
+  background: var(--surface-subtle);
+  border-color: var(--primary);
+}
+
+/* Open Bright Studio Stage (tanpa bingkai kotak kaku di sekitar model 3D) */
+.hero-open-stage {
+  view-transition-name: hero-stage;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.hero-stage-viewport {
+  position: relative;
+  min-block-size: 365px;
+  border-radius: var(--radius-outer);
+  overflow: hidden;
+  background:
+    radial-gradient(
+      ellipse 78% 68% at 52% 42%,
+      rgba(255, 255, 255, 0.92) 0%,
+      rgba(234, 239, 243, 0.52) 64%,
+      rgba(213, 223, 232, 0.45) 100%
+    );
+}
+
+.hero-stage-viewport::after {
+  content: '';
+  position: absolute;
+  inset-inline: 12%;
+  inset-block-end: 26px;
+  block-size: 28px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(15, 57, 76, 0.14) 0%, transparent 72%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hero-viewer-3d {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 365px;
+  touch-action: none;
+}
+
+.hero-poster-2d {
+  position: relative;
+  z-index: 1;
+  padding: 1.25rem 1.5rem 2.75rem;
+  min-block-size: 365px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-poster-2d .blueprint-svg {
+  filter: drop-shadow(0 16px 22px rgba(15, 57, 76, 0.13));
+}
+
+/* Dimensi oranye mengambang ringan seperti garis ukur pada 01-Beranda.png */
+.hero-dim-overlay {
+  position: absolute;
+  inset-inline-start: 14px;
+  inset-block-start: 14px;
+  z-index: 3;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: var(--radius-inner);
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(15, 57, 76, 0.12);
+  box-shadow: var(--shadow-floating-pill);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  pointer-events: none;
+}
+
+.hero-dim-overlay .dim-accent {
+  color: var(--accent-cta);
+  font-weight: 700;
+}
+
+/* Floating minimal pill controls di sudut kanan bawah stage */
+.hero-floating-controls {
+  position: absolute;
+  inset-inline-end: 12px;
+  inset-block-end: 12px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem;
+  border-radius: var(--radius-inner);
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(15, 57, 76, 0.14);
+  box-shadow: var(--shadow-floating-pill);
+}
+
+.floating-ctrl-btn {
+  min-block-size: 36px;
+  padding: 0.35rem 0.65rem;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.floating-ctrl-btn:hover {
+  color: var(--ink);
+  background: var(--surface-subtle);
+}
+
+.floating-ctrl-btn[aria-pressed='true'] {
+  background: var(--primary);
+  color: var(--primary-ink);
+}
+
+/* Selector Produk & Proses dengan <label> + native <input type="radio"> + :has(> :checked) (zero layout shift) */
+.studio-radio-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.studio-radio-pill {
+  position: relative;
+  min-block-size: 40px;
+  padding: 0.45rem 0.85rem;
+  border-radius: var(--radius-inner);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.25;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: border-color 150ms ease-out, background-color 150ms ease-out, color 150ms ease-out;
+}
+
+.studio-radio-pill input[type='radio'] {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.studio-radio-pill:hover {
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
+
+.studio-radio-pill:has(> :checked) {
+  border-color: var(--primary);
+  outline: 1px solid var(--primary);
+  outline-offset: -1px;
+  background: var(--surface);
+  color: var(--primary);
+}
+
+.studio-radio-pill:has(> :focus-visible) {
+  outline: 2px solid var(--accent-cta);
+  outline-offset: 2px;
+}
+
+.hero-stage-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--ink-muted);
+}
+
+.hero-stage-meta-row strong {
+  color: var(--ink);
+}
+
+/* Tab Proses & Tab Proyek */
+.process-stage-frame {
+  border-radius: var(--radius-outer);
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: var(--shadow-soft-layered);
+  border: 1px solid var(--border);
+}
+
+.process-visual-box {
+  background: var(--studio-surface);
+  min-block-size: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.process-illustration-img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: var(--radius-inner);
+  display: block;
+}
+
+.process-diagram-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 12px 18px rgba(15, 57, 76, 0.1));
+}
+
+.hero-disclaimer {
+  margin: 0;
+  padding: 0.65rem 0.9rem;
+  background: var(--surface-subtle);
+  border-top: 1px solid var(--border);
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
+.honest-empty-card {
+  background: var(--surface);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-outer);
+  padding: 1.5rem;
+  display: grid;
+  gap: 0.75rem;
+  box-shadow: var(--shadow-soft-layered);
+}
+
+.honest-empty-card h2,
+.honest-empty-card h3 {
+  margin: 0;
+  font-size: clamp(1.05rem, 1rem + 0.3vw, 1.2rem);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.honest-empty-card p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  text-wrap: pretty;
+  max-width: 62ch;
+  color: var(--ink-muted);
+}
+
+.sector-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.sector-list li {
+  padding: 0.55rem 0.75rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-inner);
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+/* ==========================================================================
+   5. Seksi "Produk kami": 4 Kartu Studio Bersih (@container + subgrid + stretched link)
+   ========================================================================== */
+.section-products-home {
+  padding-block: 3.25rem 3.5rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.section-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem 1rem;
+  margin-block-end: 1.5rem;
+}
+
+.section-bar h2 {
+  margin: 0;
+  font-size: clamp(1.35rem, 1.1rem + 1.1vw, 1.95rem);
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.section-bar-link {
+  min-block-size: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--primary);
+  text-decoration: none;
+}
+
+.section-bar-link:hover {
+  color: var(--accent-cta);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.studio-products-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.studio-card {
+  position: relative;
+  container-type: inline-size;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 0.55rem;
+  background: var(--surface);
+  border: 1px solid rgba(15, 57, 76, 0.1);
+  border-radius: var(--radius-outer);
+  padding: 0.85rem;
+  box-shadow: var(--shadow-soft-layered);
+  transition: border-color 160ms ease-out, box-shadow 180ms ease-out;
+}
+
+@supports (grid-template-rows: subgrid) {
+  .studio-products-grid {
+    grid-auto-rows: auto;
+  }
+
+  .studio-card {
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+  }
+}
+
+.studio-card:hover {
+  border-color: var(--primary);
+}
+
+.studio-card__media {
+  margin: 0;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-inner);
+  background:
+    radial-gradient(
+      ellipse 80% 72% var(--in-oklab) at 50% 44%,
+      #f7f9fb 0%,
+      var(--studio-surface) 100%
+    );
+  padding: 0.65rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.studio-card__media svg,
+.studio-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 14px rgba(15, 57, 76, 0.12));
+}
+
+.studio-card__title {
+  margin: 0.25rem 0 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.studio-card__link {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.studio-card__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-outer);
+}
+
+.studio-card__link:focus-visible {
+  outline: none;
+}
+
+.studio-card:has(.studio-card__link:focus-visible) {
+  outline: 2px solid var(--accent-cta);
+  outline-offset: 2px;
+}
+
+.studio-card__meta {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  text-wrap: pretty;
+  color: var(--ink-muted);
+}
+
+.studio-card__footer {
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.studio-card__spec {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+}
+
+.studio-card__action {
+  position: relative;
+  z-index: 1;
+  min-block-size: 36px;
+  padding: 0.35rem 0.7rem;
+  border-radius: var(--radius-inner);
+  background: var(--surface-subtle);
+  color: var(--primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  transition: background-color 150ms ease-out, color 150ms ease-out;
+}
+
+.studio-card__action:hover {
+  background: var(--primary);
+  color: var(--primary-ink);
+}
+
+/* Container-aware 2-column layout hanya bila kartu lebar & benar-benar memiliki media */
+@container (min-width: 30rem) {
+  .studio-card:has(> figure) {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    grid-template-rows: auto 1fr auto;
+    align-items: center;
+  }
+
+  .studio-card:has(> figure) > figure {
+    grid-row: 1 / -1;
+    height: 100%;
+  }
+}
+
+/* ==========================================================================
+   Cuplikan Fasilitas, Proyek, Tentang Kami, & Kontak Ringkas Beranda
+   ========================================================================== */
+.section-more-row {
+  margin-top: 1.35rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.facility-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.facility-preview-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-outer);
+  padding: 1rem;
+  display: grid;
+  gap: 0.35rem;
+  text-decoration: none;
+  color: var(--ink);
+  box-shadow: var(--shadow-soft-layered);
+  transition: border-color 150ms ease-out;
+}
+
+.facility-preview-card:hover {
+  border-color: var(--primary);
+}
+
+.facility-preview-card h3 {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.25;
+}
+
+.facility-preview-card p {
+  margin: 0;
+  font-size: 0.83rem;
+  line-height: 1.48;
+  text-wrap: pretty;
+  color: var(--ink-muted);
+}
+
+.home-dual-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.contact-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.contact-tile {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-outer);
+  padding: 1rem;
+  display: grid;
+  gap: 0.25rem;
+  overflow-wrap: anywhere;
+  box-shadow: var(--shadow-soft-layered);
+}
+
+.contact-tile strong {
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+}
+
+.contact-tile a {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+/* Halaman Dasar Multi-Page F1 & 404 */
+.page-hero {
+  padding-block: 2.5rem 2rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.page-hero h1 {
+  margin: 0 0 0.65rem;
+  font-size: clamp(1.55rem, 1.15rem + 1.8vw, 2.35rem);
+  line-height: 1.14;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.page-hero p {
+  margin: 0;
+  color: var(--ink-muted);
+  line-height: 1.55;
+  text-wrap: pretty;
+  max-width: 65ch;
+}
+
+.breadcrumb-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  margin-bottom: 0.75rem;
+}
+
+.breadcrumb-nav a {
+  color: var(--primary);
+  text-decoration: none;
+}
+
+.breadcrumb-nav a:hover {
+  text-decoration: underline;
+}
+
+.not-found-box {
+  max-width: 620px;
+  margin: 3rem auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-outer);
+  padding: 1.75rem;
+  box-shadow: var(--shadow-soft-layered);
+}
+
+/* 6. Post-Interaction Form Validation Helpers (Modern Web Guidance) */
+.field input:user-invalid,
+.field select:user-invalid,
+.field textarea:user-invalid,
+.field .user-invalid-fallback {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.field input[aria-invalid='true'],
+.field select[aria-invalid='true'],
+.field textarea[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+/* ==========================================================================
+   Breakpoints Ketat: 1080px, 960px, 600px, dan 320px (T03 & WCAG 1.4.10)
+   ========================================================================== */
+@media (max-width: 1080px) {
+  .studio-products-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 960px) {
+  .hero-panel-grid,
+  .home-dual-grid {
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+  }
+
+  .hero-panel-frame {
+    min-block-size: 0;
+  }
+
+  .facility-preview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .header-wa-btn,
+  .site-nav,
+  .rate-chip {
+    display: none;
+  }
+
+  .mobile-menu-btn {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 600px) {
+  .hero-studio {
+    padding-block: 1rem 2.5rem;
+  }
+
+  .hero-tablist {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .hero-tab-btn {
+    flex: 1 1 0;
+    padding-inline: 0.4rem;
+    font-size: 0.82rem;
+    text-align: center;
+  }
+
+  .hero-stage-viewport,
+  .hero-viewer-3d,
+  .hero-poster-2d {
+    min-block-size: 270px;
+    height: 270px;
+  }
+
+  .studio-products-grid,
+  .facility-preview-grid,
+  .contact-summary-grid,
+  .sector-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 360px) {
+  .container {
+    padding-inline: 12px;
+  }
+
+  .brand-text strong {
+    font-size: 0.86rem;
+  }
+
+  .brand-text span {
+    font-size: 0.68rem;
+  }
+
+  .hero-tab-btn {
+    font-size: 0.74rem;
+    padding-inline: 0.25rem;
+  }
+
+  .hero-studio h1,
+  .hero-panel-title {
+    font-size: 1.6rem;
+  }
+
+  .hero-dim-overlay {
+    font-size: 0.7rem;
+    padding: 0.3rem 0.5rem;
+  }
+}

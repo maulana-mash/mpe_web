@@ -1,0 +1,19 @@
+# Aturan Multi-Page & Pemetaan URL Hostinger (Fase F2)
+Options -Indexes
+DirectoryIndex index.html
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Normalisasi URL lama tanpa garis miring akhir ke direktori MPA resmi (301 permanen)
+    RewriteRule ^products$ /products/ [R=301,L]
+    RewriteRule ^products/(bain-marie|bak-urai-tembakau|blade-custom|custom-machine|drinking-outlet|ducting)$ /products/$1/ [R=301,L]
+    RewriteRule ^facilities$ /facilities/ [R=301,L]
+    RewriteRule ^konfigurator$ /konfigurator/ [R=301,L]
+    RewriteRule ^proyek$ /proyek/ [R=301,L]
+    RewriteRule ^tentang-kami$ /tentang-kami/ [R=301,L]
+    RewriteRule ^kontak$ /kontak/ [R=301,L]
+</IfModule>
+
+# Jangan alihkan URL tidak dikenal ke beranda; tampilkan halaman 404 resmi
+ErrorDocument 404 /404.html

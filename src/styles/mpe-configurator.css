@@ -1,0 +1,335 @@
+/* ==========================================================================
+   CV. Mentari Pagi Engineering | Fase F3: Konfigurator Desktop (02) & HP (03)
+   ========================================================================== */
+
+.cfg-page-main {
+  padding-block: 1.5rem 4rem;
+}
+
+.cfg-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  gap: 1.75rem;
+  align-items: start;
+}
+
+.cfg-stage-column {
+  position: sticky;
+  top: 84px;
+  display: grid;
+  gap: 1rem;
+}
+
+.cfg-viewport-card {
+  position: relative;
+  border-radius: var(--radius-outer);
+  border: 1px solid var(--border);
+  background:
+    radial-gradient(
+      ellipse 78% 70% var(--in-oklab) at 52% 42%,
+      #ffffff 0%,
+      #eef3f7 68%,
+      #dfe7ee 100%
+    );
+  box-shadow: var(--shadow-soft-layered);
+  overflow: hidden;
+}
+
+.cfg-viewport-card.is-expanded {
+  position: fixed;
+  inset: 16px;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+}
+
+.cfg-viewport-card.is-expanded .cfg-viewer-3d {
+  flex: 1;
+  height: auto;
+  min-block-size: 65vh;
+}
+
+.cfg-viewer-3d {
+  width: 100%;
+  height: 460px;
+  touch-action: none;
+}
+
+.cfg-blueprint-2d {
+  min-block-size: 460px;
+  padding: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cfg-viewport-controls {
+  position: absolute;
+  inset-inline-end: 14px;
+  inset-block-end: 14px;
+  z-index: 5;
+  display: inline-flex;
+  gap: 0.35rem;
+  padding: 0.25rem;
+  border-radius: var(--radius-inner);
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-floating-pill);
+}
+
+.cfg-bom-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-outer);
+  padding: 1.1rem 1.25rem;
+  box-shadow: var(--shadow-soft-layered);
+}
+
+.cfg-bom-card h2 {
+  margin: 0 0 0.6rem;
+  font-size: 0.95rem;
+}
+
+.cfg-bom-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+  font-size: 0.84rem;
+}
+
+.cfg-bom-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px dashed var(--border);
+}
+
+.cfg-bom-list li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+/* Kolom Kontrol Kanan */
+.cfg-controls-column {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.cfg-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-outer);
+  padding: 1.25rem;
+  box-shadow: var(--shadow-soft-layered);
+  display: grid;
+  gap: 1rem;
+}
+
+.cfg-dim-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.cfg-cm-hint {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+/* Finishing radio cards (:has(> :checked) zero layout shift) */
+.cfg-swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 0.55rem;
+}
+
+.cfg-swatch-radio {
+  position: relative;
+  min-block-size: 46px;
+  padding: 0.45rem 0.65rem;
+  border-radius: var(--radius-inner);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  cursor: pointer;
+}
+
+.cfg-swatch-radio input[type='radio'] {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  opacity: 0;
+}
+
+.cfg-swatch-radio:has(> :checked) {
+  border-color: var(--primary);
+  outline: 1.5px solid var(--primary);
+  outline-offset: -1.5px;
+  background: var(--surface-subtle);
+}
+
+.cfg-swatch-radio:has(> :focus-visible) {
+  outline: 2px solid var(--accent-cta);
+  outline-offset: 2px;
+}
+
+/* Qty Stepper */
+.qty-stepper {
+  display: inline-grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  gap: 0.35rem;
+  align-items: stretch;
+}
+
+.qty-stepper button {
+  min-block-size: 44px;
+  border-radius: var(--radius-inner);
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.qty-stepper input {
+  text-align: center;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Panel Lipat <details> untuk Tujuan Pengiriman & Simulasi Pembayaran */
+.cfg-accordion {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-outer);
+  box-shadow: var(--shadow-soft-layered);
+  overflow: hidden;
+}
+
+.cfg-accordion summary {
+  min-block-size: 50px;
+  padding: 0.85rem 1.25rem;
+  font-weight: 700;
+  font-size: 0.94rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  list-style: none;
+  color: var(--ink);
+}
+
+.cfg-accordion summary::-webkit-details-marker {
+  display: none;
+}
+
+.cfg-accordion[open] summary {
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-subtle);
+}
+
+.cfg-accordion-body {
+  padding: 1.15rem 1.25rem;
+  display: grid;
+  gap: 0.9rem;
+}
+
+/* Kotak Out-of-Range Konsultasi Khusus (T05) */
+.cfg-custom-alert {
+  padding: 1rem 1.1rem;
+  border-radius: var(--radius-inner);
+  background: var(--danger-bg);
+  border: 1px solid #f0b0b0;
+  color: var(--ink);
+  display: grid;
+  gap: 0.65rem;
+}
+
+.cfg-custom-alert strong {
+  color: var(--danger);
+}
+
+/* Ringkasan Harga & Sticky Mobile Bottom Bar (03-Konfigurator-HP.png) */
+.cfg-summary-box {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-outer);
+  padding: 1.15rem;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.cfg-total-price {
+  font-size: clamp(1.45rem, 1.15rem + 1.2vw, 2rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.cfg-mobile-bar {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .cfg-page-main {
+    padding-bottom: 7.5rem; /* Ruang aman agar sticky bottom bar tidak menutupi input atau error */
+  }
+
+  .cfg-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .cfg-stage-column {
+    position: static;
+  }
+
+  .cfg-viewer-3d,
+  .cfg-blueprint-2d {
+    height: 300px;
+    min-block-size: 300px;
+  }
+
+  .cfg-mobile-bar {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: 60;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -6px 20px rgba(15, 57, 76, 0.12);
+    padding: 0.65rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .cfg-mobile-bar-price {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+  }
+
+  .cfg-mobile-bar-price span {
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+  }
+
+  .cfg-mobile-bar-price strong {
+    font-size: 1.05rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+}
+
+@media (max-width: 600px) {
+  .cfg-dim-row {
+    grid-template-columns: 1fr;
+  }
+}
