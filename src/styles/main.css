@@ -1149,12 +1149,12 @@ textarea {
 .bp-hole { fill: var(--bp-bg); stroke: var(--bp-stroke); stroke-width: 1.2; }
 .bp-ext { stroke: var(--bp-dim); stroke-width: 0.8; opacity: 0.65; }
 .bp-dim-line { stroke: var(--bp-dim); stroke-width: 1.15; }
-.bp-label { font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; fill: var(--bp-dim); }
-.bp-meta-strong { font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; fill: var(--bp-stroke); }
-.bp-meta { font-family: var(--font-mono); font-size: 9.5px; fill: var(--bp-ref); }
+.bp-label { font-family: var(--font-mono); font-size: 11px; font-weight: 600; fill: var(--bp-dim); }
+.bp-meta-strong { font-family: var(--font-mono); font-size: 11px; font-weight: 600; fill: var(--bp-stroke); }
+.bp-meta { font-family: var(--font-mono); font-size: 11px; fill: var(--bp-ref); }
 .bp-ref-shape { fill: none; stroke: var(--bp-ref); stroke-width: 1.2; stroke-dasharray: 3 2; }
 .bp-ref-line { stroke: var(--bp-ref); stroke-width: 1.2; }
-.bp-ref-label { font-family: var(--font-mono); font-size: 9px; fill: var(--bp-ref); }
+.bp-ref-label { font-family: var(--font-mono); font-size: 11px; fill: var(--bp-ref); }
 
 /* Pricing, Compounding & Shipping Readouts */
 .price-hero {
