@@ -202,6 +202,9 @@ export const PRODUCTS = [
     setupUsd: 48,
     hardwareUsd: 65,
     scaleRef: 'human',
+    realImage: '/assets/img/projects/bain-marie/1.webp',
+    realImageAlt: 'Foto asli unit Bain Marie stainless steel CV. Mentari Pagi Engineering dengan kaca sneeze guard',
+    realImageFit: 'cover',
     shopeeWholesale: {
       skuCode: 'MPE-BM-STD120',
       packLabel: 'Paket Grosir Ukuran Standar (1200 × 700 × 850 mm)',
@@ -230,6 +233,9 @@ export const PRODUCTS = [
     setupUsd: 55,
     hardwareUsd: 42,
     scaleRef: 'human',
+    realImage: '/assets/img/projects/bak-urai-tembakau/2.webp',
+    realImageAlt: 'Foto asli Bak Urai Tembakau stainless steel dengan corong miring dan rangka hollow MPE',
+    realImageFit: 'cover',
     shopeeWholesale: {
       skuCode: 'MPE-BUT-STD150',
       packLabel: 'Paket Grosir Bak Standar Pabrik (1500 × 800 × 850 mm)',
@@ -258,6 +264,9 @@ export const PRODUCTS = [
     setupUsd: 26,
     hardwareUsd: 12,
     scaleRef: 'ruler',
+    realImage: '/assets/img/projects/blade-custom/3.webp',
+    realImageAlt: 'Foto asli Blade Custom Industri baja tebal berbevel dengan lubang mounting countersunk',
+    realImageFit: 'contain',
     shopeeWholesale: {
       skuCode: 'MPE-BLD-PK10',
       packLabel: 'Paket Grosir 10–50 Pcs Pisau Potong Standar',
@@ -286,6 +295,9 @@ export const PRODUCTS = [
     setupUsd: 185,
     hardwareUsd: 290,
     scaleRef: 'human',
+    realImage: '/assets/img/projects/custom-machine/feeding-air-dan-tepung.webp',
+    realImageAlt: 'Foto asli mesin feeding air dan tepung stainless steel beroda kastor CV. Mentari Pagi Engineering',
+    realImageFit: 'contain',
     shopeeWholesale: {
       skuCode: 'MPE-CM-PART01',
       packLabel: 'Sub-Komponen & Spare Part Standar Mesin',
@@ -314,6 +326,9 @@ export const PRODUCTS = [
     setupUsd: 52,
     hardwareUsd: 58,
     scaleRef: 'human',
+    realImage: '/assets/img/projects/drinking-outlet/2.webp',
+    realImageAlt: 'Foto asli stasiun Drinking Outlet 4 mangkuk stainless steel terpasang pada pipa manifold dinding',
+    realImageFit: 'cover',
     shopeeWholesale: {
       skuCode: 'MPE-DO-TAP3',
       packLabel: 'Paket Grosir Drinking Outlet 2–4 Kran',
@@ -342,6 +357,9 @@ export const PRODUCTS = [
     setupUsd: 30,
     hardwareUsd: 18,
     scaleRef: 'human',
+    realImage: '/assets/img/projects/ducting/ducting.webp',
+    realImageAlt: 'Foto asli pipa silinder Industrial Ducting stainless steel dengan sambungan flange baut',
+    realImageFit: 'cover',
     shopeeWholesale: {
       skuCode: 'MPE-DCT-M200',
       packLabel: 'Paket Grosir Ducting / Elbow / Reducer Per Batang',

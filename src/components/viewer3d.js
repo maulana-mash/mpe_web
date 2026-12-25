@@ -336,155 +336,207 @@ export class ProductViewer3D {
   }
 
   buildBainMarie(group, { L, W, H, components, primaryMat, cavityMat }) {
-    const legH = H * 0.56;
-    const bodyH = H - legH;
-    const bodyY = legH + bodyH / 2;
+    // Sesuai foto asli bain-marie/1.webp: kabinet stainless penuh, tutup GN pan bertangkai, rel nampan 3 pipa, kaca sneeze guard miring
+    const plinthH = 0.04;
+    const deckY = H * 0.74;
+    const cabH = deckY - plinthH;
+    const cabY = plinthH + cabH / 2;
 
-    // Bodi atas Bain Marie
-    const body = new THREE.Mesh(new THREE.BoxGeometry(L, bodyH, W), primaryMat);
-    body.position.y = bodyY;
+    // Plinth kaki gelap + kabinet stainless penuh sampai bawah
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(L - 0.04, plinthH, W - 0.04), this.rubberMat);
+    plinth.position.y = plinthH / 2;
+    group.add(plinth);
+
+    const body = new THREE.Mesh(new THREE.BoxGeometry(L, cabH, W), primaryMat);
+    body.position.y = cabY;
     group.add(body);
 
-    // Bibir top-plate sedikit lebih lebar
-    const topLip = new THREE.Mesh(new THREE.BoxGeometry(L + 0.025, 0.024, W + 0.025), primaryMat);
-    topLip.position.y = H - 0.012;
+    const topLip = new THREE.Mesh(new THREE.BoxGeometry(L + 0.03, 0.026, W + 0.03), primaryMat);
+    topLip.position.y = deckY - 0.013;
     group.add(topLip);
 
     // Slot panci GN dari Single Source of Truth specEngine (100% identik dengan Blueprint 2D: T04)
     const panCount = components?.panCount || 4;
-    const padX = Math.min(0.09, L * 0.08);
-    const gap = 0.032;
+    const padX = Math.min(0.08, L * 0.06);
+    const gap = 0.028;
     const panW = (L - padX * 2 - gap * (panCount - 1)) / panCount;
-    const panD = W * 0.72;
+    const panD = W * 0.62;
 
     for (let i = 0; i < panCount; i++) {
       const px = -L / 2 + padX + panW / 2 + i * (panW + gap);
-      // Rim panci krom menonjol tipis
       const rim = new THREE.Mesh(new THREE.BoxGeometry(panW + 0.014, 0.014, panD + 0.014), this.chromeMat);
-      rim.position.set(px, H + 0.005, 0);
+      rim.position.set(px, deckY + 0.005, -W * 0.04);
       group.add(rim);
-      // Cekungan dalam panci
-      const well = new THREE.Mesh(new THREE.BoxGeometry(panW - 0.012, 0.018, panD - 0.012), cavityMat);
-      well.position.set(px, H + 0.006, 0);
-      group.add(well);
+      const lid = new THREE.Mesh(new THREE.BoxGeometry(panW - 0.008, 0.012, panD - 0.008), cavityMat);
+      lid.position.set(px, deckY + 0.009, -W * 0.04);
+      group.add(lid);
+      // Pegangan cekung kecil pada tutup GN pan
+      const handle = new THREE.Mesh(new THREE.BoxGeometry(Math.min(0.07, panW * 0.3), 0.014, 0.022), this.chromeMat);
+      handle.position.set(px, deckY + 0.018, -W * 0.04);
+      group.add(handle);
     }
 
-    // 4 Kaki pipa tubular stainless + sepatu karet adjuster
-    const legR = Math.min(0.024, Math.min(L, W) * 0.04);
-    const lx = L / 2 - 0.06;
-    const lz = W / 2 - 0.06;
-    const legGeo = new THREE.CylinderGeometry(legR, legR, legH, 20);
-    const footGeo = new THREE.CylinderGeometry(legR * 1.18, legR * 1.18, 0.025, 16);
-
-    for (const sx of [-1, 1]) {
-      for (const sz of [-1, 1]) {
-        const leg = new THREE.Mesh(legGeo, this.chromeMat);
-        leg.position.set(sx * lx, legH / 2, sz * lz);
-        group.add(leg);
-
-        const foot = new THREE.Mesh(footGeo, this.rubberMat);
-        foot.position.set(sx * lx, 0.0125, sz * lz);
-        group.add(foot);
-      }
+    // Rel nampan depan (3 batang pipa stainless horizontal / tray slide)
+    const railZ = W / 2 + 0.07;
+    const railY = deckY - 0.045;
+    for (let r = 0; r < 3; r++) {
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, L + 0.02, 14), this.chromeMat);
+      rod.rotation.z = Math.PI / 2;
+      rod.position.set(0, railY, W / 2 + 0.032 + r * 0.038);
+      group.add(rod);
+    }
+    const bracketCount = Math.max(2, Math.round(L / 0.65) + 1);
+    for (let b = 0; b < bracketCount; b++) {
+      const bx = -L / 2 + 0.08 + (b * (L - 0.16)) / Math.max(1, bracketCount - 1);
+      const brk = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.02, 0.12), this.chromeMat);
+      brk.position.set(bx, railY - 0.016, railZ - 0.015);
+      group.add(brk);
     }
 
-    // Rak bawah (undershelf)
-    const shelf = new THREE.Mesh(new THREE.BoxGeometry(L - 0.08, 0.022, W - 0.08), primaryMat);
-    shelf.position.y = Math.max(0.16, legH * 0.34);
-    group.add(shelf);
+    // Sneeze guard kaca miring + tiang penyangga pipa stainless miring
+    const guardH = Math.max(0.2, H - deckY);
+    const glassMat = new THREE.MeshPhysicalMaterial({
+      color: 0xdbeefa,
+      transparent: true,
+      opacity: 0.34,
+      roughness: 0.08,
+      metalness: 0.05,
+      transmission: 0.15,
+      depthWrite: false,
+    });
+    const glassTop = new THREE.Mesh(new THREE.BoxGeometry(L - 0.04, 0.01, W * 0.5), glassMat);
+    glassTop.position.set(0, deckY + guardH, -W * 0.05);
+    glassTop.rotation.x = 0.24;
+    group.add(glassTop);
 
-    // Panel kontrol thermostat di depan
-    const panelW = Math.min(0.24, L * 0.22);
-    const panelH = Math.min(0.12, bodyH * 0.42);
+    const glassFront = new THREE.Mesh(new THREE.BoxGeometry(L - 0.04, guardH * 0.86, 0.01), glassMat);
+    glassFront.position.set(0, deckY + guardH * 0.5, W * 0.16);
+    glassFront.rotation.x = -0.34;
+    group.add(glassFront);
+
+    const postCount = Math.max(2, Math.round(L / 0.9) + 1);
+    const postGeo = new THREE.CylinderGeometry(0.016, 0.016, guardH * 1.15, 16);
+    for (let i = 0; i < postCount; i++) {
+      const gx = -L / 2 + 0.12 + (i * (L - 0.24)) / Math.max(1, postCount - 1);
+      const flange = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.012, 16), this.chromeMat);
+      flange.position.set(gx, deckY + 0.006, W * 0.28);
+      group.add(flange);
+      const post = new THREE.Mesh(postGeo, this.chromeMat);
+      post.position.set(gx, deckY + guardH * 0.48, W * 0.19);
+      post.rotation.x = -0.34;
+      group.add(post);
+    }
+
+    // Panel kontrol thermostat & lampu indikator di sisi depan kabinet
+    const panelW = Math.min(0.24, L * 0.2);
+    const panelH = Math.min(0.11, cabH * 0.26);
+    const panelY = deckY - cabH * 0.36;
     const panel = new THREE.Mesh(new THREE.BoxGeometry(panelW, panelH, 0.014), this.panelDarkMat);
-    panel.position.set(-L * 0.3, bodyY, W / 2 + 0.007);
+    panel.position.set(-L * 0.28, panelY, W / 2 + 0.007);
     group.add(panel);
 
-    const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.016, 18), this.chromeMat);
+    const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.017, 0.016, 18), this.chromeMat);
     knob.rotation.x = Math.PI / 2;
-    knob.position.set(-L * 0.3 - panelW * 0.2, bodyY, W / 2 + 0.018);
+    knob.position.set(-L * 0.28 - panelW * 0.22, panelY, W / 2 + 0.018);
     group.add(knob);
 
     const pilot = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.012, 14), this.accentIndicatorMat);
     pilot.rotation.x = Math.PI / 2;
-    pilot.position.set(-L * 0.3 + panelW * 0.22, bodyY, W / 2 + 0.016);
+    pilot.position.set(-L * 0.28 + panelW * 0.24, panelY, W / 2 + 0.016);
     group.add(pilot);
   }
 
-  buildBakUrai(group, { L, W, H, t, primaryMat, cavityMat }) {
-    const wheelH = 0.11;
-    const legH = Math.max(0.22, H * 0.34);
-    const binH = Math.max(0.24, H - legH);
-    const binBottomY = legH;
-    const wallT = Math.max(0.018, t);
+  buildBakUrai(group, { L, W, H, t, components, primaryMat, cavityMat }) {
+    // Sesuai foto asli bak-urai-tembakau/2.webp & 1.webp: hopper bersayap miring + chute depan + rangka kotak terbuka beroda kastor
+    const wheelH = 0.1;
+    const legH = Math.max(0.32, H * 0.56);
+    const wingH = Math.max(0.22, H - legH);
+    const deckT = Math.max(0.018, t);
+    const flare = Math.min(0.18, W * 0.22);
 
-    // Dasar bak + 4 dinding berongga sehingga bagian dalam bak terlihat nyata
-    const bottom = new THREE.Mesh(new THREE.BoxGeometry(L, wallT, W), cavityMat);
-    bottom.position.y = binBottomY + wallT / 2;
-    group.add(bottom);
+    // Alas meja stainless datar di atas rangka
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(L, deckT, W), cavityMat);
+    deck.position.y = legH + deckT / 2;
+    group.add(deck);
 
-    const frontWall = new THREE.Mesh(new THREE.BoxGeometry(L, binH, wallT), primaryMat);
-    frontWall.position.set(0, binBottomY + binH / 2, W / 2 - wallT / 2);
-    group.add(frontWall);
+    // 4 sayap hopper miring (flared trapezoidal wings) di sekeliling meja
+    const backWing = new THREE.Mesh(new THREE.BoxGeometry(L + flare * 1.4, wingH, deckT), primaryMat);
+    backWing.position.set(0, legH + wingH * 0.45, -W / 2 - flare * 0.42);
+    backWing.rotation.x = -0.52;
+    group.add(backWing);
 
-    const backWall = new THREE.Mesh(new THREE.BoxGeometry(L, binH, wallT), primaryMat);
-    backWall.position.set(0, binBottomY + binH / 2, -W / 2 + wallT / 2);
-    group.add(backWall);
+    const leftWing = new THREE.Mesh(new THREE.BoxGeometry(deckT, wingH, W + flare * 1.2), primaryMat);
+    leftWing.position.set(-L / 2 - flare * 0.36, legH + wingH * 0.45, 0);
+    leftWing.rotation.z = 0.52;
+    group.add(leftWing);
 
-    const leftWall = new THREE.Mesh(new THREE.BoxGeometry(wallT, binH, W - wallT * 2), primaryMat);
-    leftWall.position.set(-L / 2 + wallT / 2, binBottomY + binH / 2, 0);
-    group.add(leftWall);
+    const rightWing = leftWing.clone();
+    rightWing.position.x = L / 2 + flare * 0.36;
+    rightWing.rotation.z = -0.52;
+    group.add(rightWing);
 
-    const rightWall = new THREE.Mesh(new THREE.BoxGeometry(wallT, binH, W - wallT * 2), primaryMat);
-    rightWall.position.set(L / 2 - wallT / 2, binBottomY + binH / 2, 0);
-    group.add(rightWall);
+    // Dinding depan terbelah dengan corong keluar (discharge chute) di kiri depan
+    const frontLeftW = L * 0.24;
+    const frontRightW = L * 0.48;
+    const frontL = new THREE.Mesh(new THREE.BoxGeometry(frontLeftW, wingH * 0.85, deckT), primaryMat);
+    frontL.position.set(-L / 2 + frontLeftW / 2, legH + wingH * 0.4, W / 2 + flare * 0.32);
+    frontL.rotation.x = 0.48;
+    group.add(frontL);
 
-    // Lipatan bibir atas (rolled top flange)
-    const rimT = 0.026;
-    const rimF = new THREE.Mesh(new THREE.BoxGeometry(L + rimT * 2, 0.02, rimT * 1.4), this.chromeMat);
-    rimF.position.set(0, H, W / 2);
-    group.add(rimF);
-    const rimB = rimF.clone();
-    rimB.position.z = -W / 2;
-    group.add(rimB);
-    const rimL = new THREE.Mesh(new THREE.BoxGeometry(rimT * 1.4, 0.02, W + rimT * 2), this.chromeMat);
-    rimL.position.set(-L / 2, H, 0);
-    group.add(rimL);
-    const rimR = rimL.clone();
-    rimR.position.x = L / 2;
-    group.add(rimR);
+    const frontR = new THREE.Mesh(new THREE.BoxGeometry(frontRightW, wingH * 0.85, deckT), primaryMat);
+    frontR.position.set(L / 2 - frontRightW / 2, legH + wingH * 0.4, W / 2 + flare * 0.32);
+    frontR.rotation.x = 0.48;
+    group.add(frontR);
 
-    // Rangka kaki siku + 4 roda kastor heavy duty
-    const legSpan = Math.max(0.08, legH - wheelH);
-    const lx = L / 2 - 0.08;
-    const lz = W / 2 - 0.08;
-    const postGeo = new THREE.BoxGeometry(0.045, legSpan, 0.045);
-    const wheelGeo = new THREE.CylinderGeometry(0.045, 0.045, 0.032, 20);
+    // Corong discharge chute menonjol ke depan
+    const chuteX = -L * 0.14;
+    const chuteW = L * 0.26;
+    const chuteBot = new THREE.Mesh(new THREE.BoxGeometry(chuteW, deckT, 0.24), primaryMat);
+    chuteBot.position.set(chuteX, legH - 0.03, W / 2 + 0.11);
+    chuteBot.rotation.x = 0.22;
+    group.add(chuteBot);
+    for (const side of [-1, 1]) {
+      const cWall = new THREE.Mesh(new THREE.BoxGeometry(deckT, 0.16, 0.24), primaryMat);
+      cWall.position.set(chuteX + side * (chuteW / 2 - deckT / 2), legH + 0.05, W / 2 + 0.11);
+      group.add(cWall);
+    }
 
-    for (const sx of [-1, 1]) {
+    // Rangka kaki kotak hollow terbuka + palang penguat bawah + roda kastor (sinkron components.casterCount)
+    const perSide = Math.max(2, Math.min(3, Math.round((components?.casterCount || 4) / 2)));
+    const legSpan = Math.max(0.14, legH - wheelH);
+    const lz = W / 2 - 0.06;
+    const postGeo = new THREE.BoxGeometry(0.042, legSpan, 0.042);
+    const wheelGeo = new THREE.CylinderGeometry(0.042, 0.042, 0.03, 18);
+
+    for (let i = 0; i < perSide; i++) {
+      const lx = -L / 2 + 0.08 + (i * (L - 0.16)) / Math.max(1, perSide - 1);
       for (const sz of [-1, 1]) {
         const post = new THREE.Mesh(postGeo, primaryMat);
-        post.position.set(sx * lx, wheelH + legSpan / 2, sz * lz);
+        post.position.set(lx, wheelH + legSpan / 2, sz * lz);
         group.add(post);
 
         const fork = new THREE.Mesh(new THREE.BoxGeometry(0.046, 0.05, 0.046), this.chromeMat);
-        fork.position.set(sx * lx, 0.075, sz * lz);
+        fork.position.set(lx, 0.072, sz * lz);
         group.add(fork);
 
         const wheel = new THREE.Mesh(wheelGeo, this.rubberMat);
         wheel.rotation.x = Math.PI / 2;
-        wheel.position.set(sx * lx, 0.045, sz * lz);
+        wheel.position.set(lx, 0.042, sz * lz);
         group.add(wheel);
       }
+      const crossZ = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.032, W - 0.12), primaryMat);
+      crossZ.position.set(lx, wheelH + 0.05, 0);
+      group.add(crossZ);
     }
 
-    // Palang penguat bawah
-    const brace1 = new THREE.Mesh(new THREE.BoxGeometry(L - 0.14, 0.032, 0.032), primaryMat);
-    brace1.position.set(0, wheelH + 0.04, lz);
-    group.add(brace1);
-    const brace2 = brace1.clone();
-    brace2.position.z = -lz;
-    group.add(brace2);
+    for (const sz of [-1, 1]) {
+      const brace = new THREE.Mesh(new THREE.BoxGeometry(L - 0.14, 0.034, 0.034), primaryMat);
+      brace.position.set(0, wheelH + 0.05, sz * lz);
+      group.add(brace);
+      const topRail = new THREE.Mesh(new THREE.BoxGeometry(L - 0.08, 0.036, 0.036), primaryMat);
+      topRail.position.set(0, legH - 0.02, sz * lz);
+      group.add(topRail);
+    }
   }
 
   buildBladeCustom(group, { L, W, H, components, primaryMat }) {
@@ -549,173 +601,224 @@ export class ProductViewer3D {
   }
 
   buildDucting(group, { L, W, H, t, primaryMat, cavityMat }) {
-    const wallT = Math.max(0.014, t);
+    // Sesuai foto asli ducting/ducting.webp: pipa silinder bulat stainless + flange bundar berbaut di kedua ujung
+    const radius = Math.max(0.14, Math.min(W, H) * 0.5);
+    const wallT = Math.max(0.012, t);
     const flangeT = 0.022;
-    const flangeOut = 0.045;
-    const centerY = H / 2 + flangeOut;
+    const flangeOut = Math.max(0.048, radius * 0.24);
+    const centerY = radius + flangeOut + 0.02;
 
-    // 4 dinding saluran berongga (bisa dilihat tembus dari kedua ujung)
-    const top = new THREE.Mesh(new THREE.BoxGeometry(L, wallT, W), primaryMat);
-    top.position.y = centerY + H / 2 - wallT / 2;
-    group.add(top);
+    // Silinder luar berongga
+    const outerGeo = new THREE.CylinderGeometry(radius, radius, L, 36, 1, true);
+    outerGeo.rotateZ(Math.PI / 2);
+    const outer = new THREE.Mesh(outerGeo, primaryMat);
+    outer.position.y = centerY;
+    group.add(outer);
 
-    const bot = new THREE.Mesh(new THREE.BoxGeometry(L, wallT, W), primaryMat);
-    bot.position.y = centerY - H / 2 + wallT / 2;
-    group.add(bot);
+    // Dinding bagian dalam lebih gelap
+    const innerGeo = new THREE.CylinderGeometry(Math.max(0.08, radius - wallT), Math.max(0.08, radius - wallT), L, 36, 1, true);
+    innerGeo.rotateZ(Math.PI / 2);
+    const innerMat = cavityMat.clone();
+    innerMat.side = THREE.BackSide;
+    const inner = new THREE.Mesh(innerGeo, innerMat);
+    inner.position.y = centerY;
+    group.add(inner);
 
-    const sideF = new THREE.Mesh(new THREE.BoxGeometry(L, H - wallT * 2, wallT), primaryMat);
-    sideF.position.set(0, centerY, W / 2 - wallT / 2);
-    group.add(sideF);
+    // Flange bundar + baut hex di kedua ujung pipa
+    const flangeShape = new THREE.Shape();
+    flangeShape.absarc(0, 0, radius + flangeOut, 0, Math.PI * 2, false);
+    const hole = new THREE.Path();
+    hole.absarc(0, 0, Math.max(0.08, radius - wallT), 0, Math.PI * 2, true);
+    flangeShape.holes.push(hole);
+    const flangeGeo = new THREE.ExtrudeGeometry(flangeShape, { depth: flangeT, bevelEnabled: false, curveSegments: 36 });
+    flangeGeo.rotateY(Math.PI / 2);
 
-    const sideB = sideF.clone();
-    sideB.position.z = -W / 2 + wallT / 2;
-    group.add(sideB);
+    const boltGeo = new THREE.CylinderGeometry(0.0085, 0.0085, flangeT + 0.016, 6);
+    boltGeo.rotateZ(Math.PI / 2);
+    const boltRadius = radius + flangeOut * 0.56;
+    const boltCount = 8;
 
-    // Lapisan dalam tipis agar rongga terlihat berbayang alami
-    const innerTop = new THREE.Mesh(new THREE.BoxGeometry(L - 0.02, 0.004, W - wallT * 2), cavityMat);
-    innerTop.position.y = centerY + H / 2 - wallT - 0.002;
-    group.add(innerTop);
+    for (const endX of [-L / 2, L / 2 - flangeT]) {
+      const flange = new THREE.Mesh(flangeGeo, this.chromeMat);
+      flange.position.set(endX, centerY, 0);
+      group.add(flange);
 
-    // Flange siku + baut krom di kedua ujung ducting
-    for (const endX of [-L / 2 + flangeT / 2, L / 2 - flangeT / 2]) {
-      const fTop = new THREE.Mesh(new THREE.BoxGeometry(flangeT, flangeOut, W + flangeOut * 2), this.chromeMat);
-      fTop.position.set(endX, centerY + H / 2 + flangeOut / 2, 0);
-      group.add(fTop);
-
-      const fBot = fTop.clone();
-      fBot.position.y = centerY - H / 2 - flangeOut / 2;
-      group.add(fBot);
-
-      const fLeft = new THREE.Mesh(new THREE.BoxGeometry(flangeT, H, flangeOut), this.chromeMat);
-      fLeft.position.set(endX, centerY, W / 2 + flangeOut / 2);
-      group.add(fLeft);
-
-      const fRight = fLeft.clone();
-      fRight.position.z = -W / 2 - flangeOut / 2;
-      group.add(fRight);
-
-      // 4 baut sudut di tiap flange
-      const boltGeo = new THREE.CylinderGeometry(0.009, 0.009, flangeT + 0.016, 6);
-      boltGeo.rotateZ(Math.PI / 2);
-      for (const sy of [-1, 1]) {
-        for (const sz of [-1, 1]) {
-          const bolt = new THREE.Mesh(boltGeo, this.panelDarkMat);
-          bolt.position.set(endX, centerY + sy * (H / 2 + flangeOut * 0.55), sz * (W / 2 + flangeOut * 0.55));
-          group.add(bolt);
-        }
+      for (let i = 0; i < boltCount; i++) {
+        const a = (i / boltCount) * Math.PI * 2;
+        const bolt = new THREE.Mesh(boltGeo, this.panelDarkMat);
+        bolt.position.set(endX + flangeT / 2, centerY + Math.sin(a) * boltRadius, Math.cos(a) * boltRadius);
+        group.add(bolt);
       }
     }
   }
 
   buildDrinkingOutlet(group, { L, W, H, components, primaryMat, cavityMat }) {
-    const basinY = H * 0.72;
-    const backH = H - basinY;
+    // Sesuai foto asli drinking-outlet/2.webp: pipa manifold horizontal dinding + mangkuk kerucut stainless + keran bubbler leher angsa
+    const pipeR = Math.max(0.048, Math.min(0.07, H * 0.055));
+    const pipeY = H * 0.42;
+    const wallZ = -W * 0.25;
 
-    // Kabinet bawah stainless
-    const cabinet = new THREE.Mesh(new THREE.BoxGeometry(L, basinY, W), primaryMat);
-    cabinet.position.y = basinY / 2;
-    group.add(cabinet);
+    // Pipa manifold horizontal utama
+    const manifold = new THREE.Mesh(new THREE.CylinderGeometry(pipeR, pipeR, L, 24), primaryMat);
+    manifold.rotation.z = Math.PI / 2;
+    manifold.position.set(0, pipeY, wallZ + 0.14);
+    group.add(manifold);
 
-    // Plinth bawah gelap
-    const plinth = new THREE.Mesh(new THREE.BoxGeometry(L - 0.04, 0.06, W - 0.04), this.rubberMat);
-    plinth.position.y = 0.03;
-    group.add(plinth);
+    // Tutup ujung pipa manifold
+    const capGeo = new THREE.CylinderGeometry(pipeR * 1.03, pipeR * 1.03, 0.018, 24);
+    capGeo.rotateZ(Math.PI / 2);
+    for (const sx of [-1, 1]) {
+      const cap = new THREE.Mesh(capGeo, this.chromeMat);
+      cap.position.set(sx * (L / 2), pipeY, wallZ + 0.14);
+      group.add(cap);
+    }
 
-    // Backsplash belakang
-    const backT = Math.max(0.06, W * 0.14);
-    const backsplash = new THREE.Mesh(new THREE.BoxGeometry(L, backH, backT), primaryMat);
-    backsplash.position.set(0, basinY + backH / 2, -W / 2 + backT / 2);
-    group.add(backsplash);
+    // Flange bundar dudukan dinding di belakang manifold
+    const flangeGeo = new THREE.CylinderGeometry(pipeR * 1.5, pipeR * 1.5, 0.018, 24);
+    flangeGeo.rotateX(Math.PI / 2);
+    for (const bx of [-L * 0.36, 0, L * 0.36]) {
+      const brk = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.14, 16), primaryMat);
+      brk.rotation.x = Math.PI / 2;
+      brk.position.set(bx, pipeY, wallZ + 0.07);
+      group.add(brk);
+      const wallFlange = new THREE.Mesh(flangeGeo, this.chromeMat);
+      wallFlange.position.set(bx, pipeY, wallZ);
+      group.add(wallFlange);
+    }
 
-    // Cekungan basin & grate drainase krom
-    const basin = new THREE.Mesh(new THREE.BoxGeometry(L - 0.08, 0.02, W - backT - 0.06), cavityMat);
-    basin.position.set(0, basinY + 0.006, backT / 2);
-    group.add(basin);
-
-    const drain = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.022, 18), this.chromeMat);
-    drain.position.set(0, basinY + 0.008, backT / 2);
-    group.add(drain);
-
-    // Kran push-tap dari Single Source of Truth specEngine (identik dengan Blueprint 2D: T04)
+    // Mangkuk minum kerucut + keran bubbler melengkung dari Single Source of Truth specEngine (T04)
     const tapCount = components?.tapCount || 3;
+    const bowlProfile = [
+      new THREE.Vector2(0.032, 0),
+      new THREE.Vector2(0.04, 0.02),
+      new THREE.Vector2(0.115, 0.075),
+      new THREE.Vector2(0.128, 0.088),
+      new THREE.Vector2(0.118, 0.092),
+      new THREE.Vector2(0.038, 0.026),
+    ];
+    const bowlGeo = new THREE.LatheGeometry(bowlProfile, 28);
+    const maxBowlW = Math.min(0.128, (L / (tapCount + 0.8)) * 0.42);
+    const bowlScale = maxBowlW / 0.128;
+
     for (let i = 0; i < tapCount; i++) {
       const tx = -L / 2 + (L / (tapCount + 1)) * (i + 1);
-      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 0.03, 16), this.chromeMat);
-      base.rotation.x = Math.PI / 2;
-      base.position.set(tx, basinY + backH * 0.56, -W / 2 + backT + 0.015);
-      group.add(base);
+      const neckH = 0.15;
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, neckH, 20), primaryMat);
+      neck.position.set(tx, pipeY + neckH / 2, wallZ + 0.14);
+      group.add(neck);
 
-      const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.09, 14), this.chromeMat);
-      spout.rotation.x = Math.PI / 2;
-      spout.position.set(tx, basinY + backH * 0.56, -W / 2 + backT + 0.065);
+      const bowl = new THREE.Mesh(bowlGeo, primaryMat);
+      bowl.scale.set(bowlScale, bowlScale, bowlScale);
+      bowl.position.set(tx, pipeY + neckH - 0.008, wallZ + 0.14);
+      group.add(bowl);
+
+      const drain = new THREE.Mesh(new THREE.CylinderGeometry(0.022 * bowlScale, 0.022 * bowlScale, 0.016, 16), cavityMat);
+      drain.position.set(tx, pipeY + neckH + 0.015, wallZ + 0.14);
+      group.add(drain);
+
+      // Keran leher angsa bubbler krom di tepi mangkuk
+      const riser = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.011, 0.14, 14), this.chromeMat);
+      riser.position.set(tx + 0.085 * bowlScale, pipeY + neckH + 0.12, wallZ + 0.14);
+      riser.rotation.z = 0.18;
+      group.add(riser);
+
+      const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.075, 14), this.chromeMat);
+      spout.position.set(tx + 0.045 * bowlScale, pipeY + neckH + 0.17, wallZ + 0.14);
+      spout.rotation.z = 1.02;
       group.add(spout);
 
-      const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.007, 0.045, 14), this.chromeMat);
-      nozzle.position.set(tx, basinY + backH * 0.56 - 0.022, -W / 2 + backT + 0.105);
-      group.add(nozzle);
-
-      const lever = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.055, 0.008), this.accentIndicatorMat);
-      lever.position.set(tx, basinY + backH * 0.42, -W / 2 + backT + 0.07);
-      group.add(lever);
+      const pushBtn = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.018, 16), this.accentIndicatorMat);
+      pushBtn.position.set(tx + 0.1 * bowlScale, pipeY + neckH + 0.09, wallZ + 0.14);
+      group.add(pushBtn);
     }
   }
 
   buildCustomMachine(group, { L, W, H, primaryMat, cavityMat }) {
-    const baseH = 0.09;
-    const bodyH = H * 0.64;
-    const hopperH = H - baseH - bodyH;
+    // Sesuai foto asli custom-machine/feeding-air-dan-tepung.webp: rangka mobile beroda merah + tangki silinder kiri + hopper kerucut tinggi kanan
+    const wheelR = 0.065;
+    const wheelH = wheelR * 2 + 0.04;
+    const deckY = Math.max(0.62, H * 0.48);
+    const frameL = L * 0.72;
+    const frameW = W * 0.74;
+    const frameX = -L * 0.1;
 
-    // Rangka alas baja heavy duty
-    const skid = new THREE.Mesh(new THREE.BoxGeometry(L + 0.04, baseH, W + 0.04), this.panelDarkMat);
-    skid.position.y = baseH / 2;
-    group.add(skid);
+    // 4 kaki pipa hollow stainless + roda kastor industri merah
+    const redWheelMat = new THREE.MeshStandardMaterial({ color: 0xc9332b, roughness: 0.42, metalness: 0.08 });
+    const legSpan = Math.max(0.24, deckY - wheelH);
+    const postGeo = new THREE.BoxGeometry(0.044, legSpan, 0.044);
+    const wheelGeo = new THREE.CylinderGeometry(wheelR, wheelR, 0.036, 20);
+    for (const sx of [-1, 1]) {
+      for (const sz of [-1, 1]) {
+        const px = frameX + sx * (frameL / 2 - 0.04);
+        const pz = sz * (frameW / 2 - 0.04);
+        const post = new THREE.Mesh(postGeo, primaryMat);
+        post.position.set(px, wheelH + legSpan / 2, pz);
+        group.add(post);
 
-    // Enclosure utama mesin
-    const cabinet = new THREE.Mesh(new THREE.BoxGeometry(L, bodyH, W), primaryMat);
-    cabinet.position.y = baseH + bodyH / 2;
-    group.add(cabinet);
+        const fork = new THREE.Mesh(new THREE.BoxGeometry(0.056, 0.06, 0.056), this.chromeMat);
+        fork.position.set(px, wheelR + 0.05, pz);
+        group.add(fork);
 
-    // Pintu servis & gagang krom
-    const door = new THREE.Mesh(new THREE.BoxGeometry(L * 0.46, bodyH * 0.74, 0.014), cavityMat);
-    door.position.set(L * 0.18, baseH + bodyH * 0.5, W / 2 + 0.008);
-    group.add(door);
+        const wheel = new THREE.Mesh(wheelGeo, redWheelMat);
+        wheel.rotation.x = Math.PI / 2;
+        wheel.position.set(px, wheelR, pz);
+        group.add(wheel);
+      }
+    }
 
-    const handle = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.14, 0.032), this.chromeMat);
-    handle.position.set(L * 0.36, baseH + bodyH * 0.52, W / 2 + 0.022);
-    group.add(handle);
+    // Rangka meja atas & palang bawah
+    const deckFrame = new THREE.Mesh(new THREE.BoxGeometry(frameL, 0.045, frameW), primaryMat);
+    deckFrame.position.set(frameX, deckY, 0);
+    group.add(deckFrame);
+    const lowFrame = new THREE.Mesh(new THREE.BoxGeometry(frameL - 0.04, 0.036, frameW - 0.04), primaryMat);
+    lowFrame.position.set(frameX, wheelH + 0.08, 0);
+    group.add(lowFrame);
 
-    // Panel kontrol industri + tombol start/stop
-    const ctrlW = Math.min(0.32, L * 0.28);
-    const ctrlH = Math.min(0.42, bodyH * 0.54);
-    const ctrl = new THREE.Mesh(new THREE.BoxGeometry(ctrlW, ctrlH, 0.08), this.panelDarkMat);
-    ctrl.position.set(-L * 0.28, baseH + bodyH * 0.58, W / 2 + 0.04);
-    group.add(ctrl);
+    // Tangki silinder pendek di sisi kiri
+    const tankR = Math.min(0.24, frameW * 0.36);
+    const tankH = Math.max(0.24, H * 0.2);
+    const tank = new THREE.Mesh(new THREE.CylinderGeometry(tankR, tankR, tankH, 28), primaryMat);
+    tank.position.set(frameX - frameL * 0.22, deckY + tankH / 2 + 0.022, 0);
+    group.add(tank);
+    const tankLid = new THREE.Mesh(new THREE.CylinderGeometry(tankR + 0.012, tankR + 0.012, 0.018, 28), this.chromeMat);
+    tankLid.position.set(frameX - frameL * 0.22, deckY + tankH + 0.025, 0);
+    group.add(tankLid);
 
-    const screen = new THREE.Mesh(new THREE.BoxGeometry(ctrlW * 0.72, ctrlH * 0.34, 0.01), this.chromeMat);
-    screen.position.set(-L * 0.28, baseH + bodyH * 0.66, W / 2 + 0.082);
-    group.add(screen);
+    // Tiang vertikal penyangga hopper kerucut di kanan
+    const mastH = Math.max(0.45, H - deckY);
+    const mast = new THREE.Mesh(new THREE.BoxGeometry(0.05, mastH, 0.05), primaryMat);
+    mast.position.set(frameX + frameL * 0.24, deckY + mastH / 2, 0);
+    group.add(mast);
 
-    const eStop = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.028, 18), this.accentIndicatorMat);
-    eStop.rotation.x = Math.PI / 2;
-    eStop.position.set(-L * 0.28, baseH + bodyH * 0.48, W / 2 + 0.09);
-    group.add(eStop);
-
-    // Corong hopper atas (piramida terbalik)
-    const hopperR = Math.min(L, W) * 0.44;
-    const hopper = new THREE.Mesh(
-      new THREE.CylinderGeometry(hopperR, hopperR * 0.42, Math.max(0.18, hopperH), 4),
-      primaryMat,
-    );
-    hopper.rotation.y = Math.PI / 4;
-    hopper.position.y = baseH + bodyH + Math.max(0.18, hopperH) / 2;
+    // Hopper kerucut stainless tinggi di sisi kanan
+    const hopTopR = Math.min(0.26, frameW * 0.38);
+    const hopBotR = 0.055;
+    const hopH = Math.max(0.44, H * 0.44);
+    const hopX = L * 0.28;
+    const hopY = deckY + hopH / 2 + 0.08;
+    const hopper = new THREE.Mesh(new THREE.CylinderGeometry(hopTopR, hopBotR, hopH, 32), primaryMat);
+    hopper.position.set(hopX, hopY, 0);
     group.add(hopper);
+    const hopRim = new THREE.Mesh(new THREE.CylinderGeometry(hopTopR + 0.015, hopTopR + 0.015, 0.024, 32), this.chromeMat);
+    hopRim.position.set(hopX, hopY + hopH / 2, 0);
+    group.add(hopRim);
 
-    // Motor penggerak silinder di samping
-    const motorR = Math.min(0.16, bodyH * 0.22);
-    const motor = new THREE.Mesh(new THREE.CylinderGeometry(motorR, motorR, 0.32, 22), this.panelDarkMat);
-    motor.rotation.z = Math.PI / 2;
-    motor.position.set(L / 2 + 0.16, baseH + bodyH * 0.35, 0);
-    group.add(motor);
+    // Corong keluaran & katup bawah hopper
+    const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.028, 0.16, 16), this.chromeMat);
+    spout.position.set(hopX, deckY, 0);
+    group.add(spout);
+
+    // Kotak kontrol saklar & pelindung sabuk samping
+    const ctrl = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.16, 0.16), cavityMat);
+    ctrl.position.set(frameX + frameL * 0.14, deckY + 0.11, 0);
+    group.add(ctrl);
+    const guard = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.12, 0.09), this.chromeMat);
+    guard.position.set(frameX + frameL * 0.26, deckY - 0.06, frameW * 0.34);
+    group.add(guard);
+    const eStop = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.02, 16), this.accentIndicatorMat);
+    eStop.rotation.x = Math.PI / 2;
+    eStop.position.set(frameX + frameL * 0.14, deckY + 0.11, 0.088);
+    group.add(eStop);
   }
 
   buildDimensionGuides(L, W, H) {

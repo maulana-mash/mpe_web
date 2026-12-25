@@ -31,19 +31,22 @@ function renderCatalog() {
   grid.innerHTML = list
     .map((p) => {
       const mat = MATERIALS[p.defaultMaterial];
-      const svg = renderParametricBlueprint({
-        product: p,
-        lengthMm: p.defaults.length,
-        widthMm: p.defaults.width,
-        heightMm: p.defaults.height,
-        thicknessMm: p.defaultThickness,
-        materialShortName: mat.shortName,
-        compact: true,
-      });
+      const fitClass = p.realImageFit === 'contain' ? ' is-contain' : '';
+      const mediaHtml = p.realImage
+        ? `<img class="studio-card__photo${fitClass}" src="${p.realImage}" alt="${p.realImageAlt || p.name}" loading="lazy" decoding="async" />`
+        : renderParametricBlueprint({
+            product: p,
+            lengthMm: p.defaults.length,
+            widthMm: p.defaults.width,
+            heightMm: p.defaults.height,
+            thicknessMm: p.defaultThickness,
+            materialShortName: mat.shortName,
+            compact: true,
+          });
 
       return `
         <article class="studio-card" id="${p.id}">
-          <figure class="studio-card__media">${svg}</figure>
+          <figure class="studio-card__media${p.realImage ? ' has-photo' : ''}">${mediaHtml}</figure>
           <h2 class="studio-card__title">
             <a class="studio-card__link" href="/products/${p.slug}/">${p.name}</a>
           </h2>

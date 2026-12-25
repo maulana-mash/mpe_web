@@ -103,6 +103,14 @@ function updateHeroProductReadout() {
     radio.checked = radio.value === product.id;
   });
 
+  // Perbarui foto asli dari situs resmi MPE pada mode Foto Asli
+  const realPhotoEl = document.getElementById('hero-real-photo');
+  if (realPhotoEl && product.realImage) {
+    realPhotoEl.src = product.realImage;
+    realPhotoEl.alt = product.realImageAlt || `Foto asli ${product.name} CV. Mentari Pagi Engineering`;
+    realPhotoEl.classList.toggle('is-contain', product.realImageFit === 'contain');
+  }
+
   // Perbarui poster Blueprint 2D instan (terbaca segera sebelum WebGL siap dan sebagai fallback 2D)
   const posterHost = document.getElementById('hero-poster-2d');
   if (posterHost) {
@@ -132,23 +140,33 @@ function updateHeroProductReadout() {
 function updateHeroPreviewModeUI() {
   const host3d = document.getElementById('hero-viewer-3d');
   const poster2d = document.getElementById('hero-poster-2d');
+  const photoStage = document.getElementById('hero-photo-stage');
+  const dimOverlay = document.getElementById('hero-dim-overlay');
   const fallbackBanner = document.getElementById('hero-webgl-notice');
   const btn3d = document.getElementById('hero-btn-3d');
   const btn2d = document.getElementById('hero-btn-2d');
+  const btnPhoto = document.getElementById('hero-btn-photo');
   const btnReset = document.getElementById('hero-btn-reset');
 
+  const showPhoto = homeState.previewMode === 'photo';
   const show3d = homeState.previewMode === '3d' && !homeState.webglUnavailable && homeState.viewerMounted;
+  const show2d = !showPhoto && !show3d;
 
   host3d?.classList.toggle('is-hidden', !show3d);
-  poster2d?.classList.toggle('is-hidden', show3d);
-  fallbackBanner?.classList.toggle('is-hidden', !homeState.webglUnavailable);
+  photoStage?.classList.toggle('is-hidden', !showPhoto);
+  poster2d?.classList.toggle('is-hidden', !show2d);
+  dimOverlay?.classList.toggle('is-hidden', showPhoto);
+  fallbackBanner?.classList.toggle('is-hidden', !homeState.webglUnavailable || showPhoto);
 
   if (btn3d) {
     btn3d.setAttribute('aria-pressed', String(homeState.previewMode === '3d' && !homeState.webglUnavailable));
     btn3d.disabled = homeState.webglUnavailable;
   }
   if (btn2d) {
-    btn2d.setAttribute('aria-pressed', String(homeState.previewMode === '2d' || homeState.webglUnavailable));
+    btn2d.setAttribute('aria-pressed', String(!showPhoto && (homeState.previewMode === '2d' || homeState.webglUnavailable)));
+  }
+  if (btnPhoto) {
+    btnPhoto.setAttribute('aria-pressed', String(showPhoto));
   }
   btnReset?.classList.toggle('is-hidden', !show3d);
 }
@@ -288,21 +306,24 @@ function hydrateFeaturedProducts() {
     .map((p) => {
       const mat = MATERIALS[p.defaultMaterial];
       const shortTitle = SITE_CONFIG.homeProductShortLabels[p.id] || p.name;
-      const svg = renderParametricBlueprint({
-        product: p,
-        lengthMm: p.defaults.length,
-        widthMm: p.defaults.width,
-        heightMm: p.defaults.height,
-        thicknessMm: p.defaultThickness,
-        materialShortName: mat.shortName,
-        compact: true,
-      });
+      const fitClass = p.realImageFit === 'contain' ? ' is-contain' : '';
+      const mediaHtml = p.realImage
+        ? `<img class="studio-card__photo${fitClass}" src="${p.realImage}" alt="${p.realImageAlt || p.name}" loading="lazy" decoding="async" />`
+        : renderParametricBlueprint({
+            product: p,
+            lengthMm: p.defaults.length,
+            widthMm: p.defaults.width,
+            heightMm: p.defaults.height,
+            thicknessMm: p.defaultThickness,
+            materialShortName: mat.shortName,
+            compact: true,
+          });
 
       return `
         <article class="studio-card">
-          <figure class="studio-card__media">${svg}</figure>
+          <figure class="studio-card__media${p.realImage ? ' has-photo' : ''}">${mediaHtml}</figure>
           <h3 class="studio-card__title">
-            <a class="studio-card__link" href="${SITE_CONFIG.routes.products}#${p.id}">${shortTitle}</a>
+            <a class="studio-card__link" href="${SITE_CONFIG.routes.products}${p.slug}/">${shortTitle}</a>
           </h3>
           <p class="studio-card__meta">${p.shortDesc}</p>
           <footer class="studio-card__footer">
@@ -358,6 +379,11 @@ function bindHomeInteractions() {
 
   document.getElementById('hero-btn-2d')?.addEventListener('click', () => {
     homeState.previewMode = '2d';
+    updateHeroPreviewModeUI();
+  });
+
+  document.getElementById('hero-btn-photo')?.addEventListener('click', () => {
+    homeState.previewMode = 'photo';
     updateHeroPreviewModeUI();
   });
 
