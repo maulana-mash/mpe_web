@@ -221,6 +221,21 @@
   border-top: 1px solid var(--border);
 }
 
+.facility-thumb-strip.is-ten {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.facility-thumb-strip.is-ten .facility-thumb-btn {
+  padding: 0.3rem;
+  gap: 0.25rem;
+}
+
+.facility-thumb-strip.is-ten .facility-thumb-btn span {
+  font-size: 0.69rem;
+  line-height: 1.2;
+}
+
 .facility-thumb-btn {
   padding: 0.45rem;
   border-radius: var(--radius-inner);
@@ -571,6 +586,10 @@
   .workflow-grid,
   .facility-thumb-strip {
     grid-template-columns: 1fr;
+  }
+
+  .facility-thumb-strip.is-ten {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .partners-grid {

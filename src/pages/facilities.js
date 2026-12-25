@@ -8,8 +8,8 @@ const FACILITY_ITEMS = [
     stage: 'Rekayasa',
     desc: 'Pemodelan CAD 2D/3D, perhitungan toleransi pelat, serta nesting potong sebelum masuk lini produksi.',
     example: 'Contoh hasil: Gambar kerja Bain Marie, Bak Urai, dan layout ducting.',
-    imageSlot: null,
-    aiLabel: 'Diagram teknis proses Design Engineering (ilustrasi skematik, bukan foto aset pabrik MPE).',
+    imageSlot: '/assets/img/ilustrasi-design-engineering.webp',
+    aiLabel: 'Ilustrasi konsep dengan AI mengikuti alur kerja video profil MPE, bukan foto aset asli pabrik.',
   },
   {
     anchor: 'section_lasercutting',
@@ -28,8 +28,8 @@ const FACILITY_ITEMS = [
     stage: 'Pemotongan',
     desc: 'Pelubangan pola ventilasi, dudukan baut, dan kontur panel berulang secara cepat serta seragam.',
     example: 'Contoh hasil: Lubang mounting blade dan kisi ventilasi kabinet mesin custom.',
-    imageSlot: null,
-    aiLabel: 'Diagram teknis proses Punching / Nibbling (ilustrasi skematik, bukan foto aset pabrik MPE).',
+    imageSlot: '/assets/img/ilustrasi-punching-nibbling.webp',
+    aiLabel: 'Ilustrasi konsep dengan AI mengikuti alur kerja video profil MPE, bukan foto aset asli pabrik.',
   },
   {
     anchor: 'section_bending',
@@ -58,8 +58,8 @@ const FACILITY_ITEMS = [
     stage: 'Permukaan',
     desc: 'Penggerindaan sambungan las hingga rata serta pemolesan Hairline (#4), Satin Matte, atau Mirror Chrome (#8).',
     example: 'Contoh hasil: Permukaan higienis Bain Marie dan Drinking Outlet bebas sudut tajam.',
-    imageSlot: null,
-    aiLabel: 'Diagram teknis proses Finishing / Polish (ilustrasi skematik, bukan foto aset pabrik MPE).',
+    imageSlot: '/assets/img/ilustrasi-finishing-polish.webp',
+    aiLabel: 'Ilustrasi konsep dengan AI mengikuti alur kerja video profil MPE, bukan foto aset asli pabrik.',
   },
   {
     anchor: 'section_painting',
@@ -68,8 +68,8 @@ const FACILITY_ITEMS = [
     stage: 'Permukaan',
     desc: 'Pengecatan industri dan pelapisan powder coating oven warna biru baja atau charcoal untuk ketahanan korosi rangka mild steel.',
     example: 'Contoh hasil: Rangka Custom Machine dan saluran exhaust mild steel.',
-    imageSlot: null,
-    aiLabel: 'Diagram teknis proses Painting / Coating (ilustrasi skematik, bukan foto aset pabrik MPE).',
+    imageSlot: '/assets/img/ilustrasi-painting-coating.webp',
+    aiLabel: 'Ilustrasi konsep dengan AI mengikuti alur kerja video profil MPE, bukan foto aset asli pabrik.',
   },
   {
     anchor: 'section_assembling',
@@ -78,8 +78,8 @@ const FACILITY_ITEMS = [
     stage: 'Perakitan',
     desc: 'Perakitan menyeluruh komponen mekanik, elemen pemanas, keran push-tap, roda kastor, motor, dan panel kontrol.',
     example: 'Contoh hasil: Integrasi kran Drinking Outlet dan panel E-Stop mesin produksi.',
-    imageSlot: null,
-    aiLabel: 'Diagram teknis proses Assembling (ilustrasi skematik, bukan foto aset pabrik MPE).',
+    imageSlot: '/assets/img/ilustrasi-assembling.webp',
+    aiLabel: 'Ilustrasi konsep dengan AI mengikuti alur kerja video profil MPE, bukan foto aset asli pabrik.',
   },
   {
     anchor: 'section_qualitycontrol',
@@ -88,8 +88,8 @@ const FACILITY_ITEMS = [
     stage: 'Inspeksi',
     desc: 'Pemeriksaan kesesuaian dimensi aktual (mm), kelurusan rangka, uji kebocoran/kelistrikan, serta kesiapan packing palet.',
     example: 'Contoh hasil: Verifikasi dimensi sebelum pengiriman dari Waru, Sidoarjo.',
-    imageSlot: null,
-    aiLabel: 'Diagram teknis proses Quality Control (ilustrasi skematik, bukan foto aset pabrik MPE).',
+    imageSlot: '/assets/img/ilustrasi-quality-control.webp',
+    aiLabel: 'Ilustrasi konsep dengan AI mengikuti alur kerja video profil MPE, bukan foto aset asli pabrik.',
   },
   {
     anchor: 'section_installationonsite',
@@ -98,14 +98,39 @@ const FACILITY_ITEMS = [
     stage: 'Serah Terima',
     desc: 'Pengiriman armada atau kargo proyek beserta pemasangan dan uji jalan langsung di lokasi pabrik atau dapur klien.',
     example: 'Contoh hasil: Instalasi jalur ducting dapur hotel dan serah terima mesin pabrik.',
-    imageSlot: null,
-    aiLabel: 'Diagram teknis proses Installation Onsite (ilustrasi skematik, bukan foto aset pabrik MPE).',
+    imageSlot: '/assets/img/ilustrasi-installation-onsite.webp',
+    aiLabel: 'Ilustrasi konsep dengan AI mengikuti alur kerja video profil MPE, bukan foto aset asli pabrik.',
   },
 ];
 
 let activeAnchor = 'section_lasercutting';
 
+function wrapSvgLines(text, maxChars = 48) {
+  const words = String(text || '').split(/\s+/).filter(Boolean);
+  const lines = [];
+  let current = '';
+  for (const word of words) {
+    const candidate = current ? `${current} ${word}` : word;
+    if (candidate.length > maxChars && current) {
+      lines.push(current);
+      current = word;
+    } else {
+      current = candidate;
+    }
+  }
+  if (current) lines.push(current);
+  return lines;
+}
+
 function renderFallbackDiagram(item) {
+  const exampleLines = wrapSvgLines(item.example, 48).slice(0, 2);
+  const exampleSvg = exampleLines
+    .map(
+      (line, idx) =>
+        `<tspan x="96" dy="${idx === 0 ? 0 : 20}">${line}</tspan>`,
+    )
+    .join('');
+  const noteY = exampleLines.length > 1 ? 286 : 268;
   return `
     <svg viewBox="0 0 640 400" role="img" aria-label="Diagram proses ${item.name}">
       <rect width="640" height="400" fill="#eaeff3" />
@@ -113,9 +138,9 @@ function renderFallbackDiagram(item) {
       <text x="72" y="96" fill="#c24813" font-family="IBM Plex Mono, monospace" font-size="16" font-weight="700">TAHAP ${item.code} · ${item.stage.toUpperCase()}</text>
       <text x="72" y="142" fill="#0f394c" font-family="Plus Jakarta Sans, sans-serif" font-size="30" font-weight="800">${item.name}</text>
       <line x1="72" y1="168" x2="568" y2="168" stroke="#d5dde5" stroke-width="1.5" />
-      <rect x="72" y="198" width="496" height="96" rx="8" fill="#eef3f7" stroke="#0f394c" stroke-dasharray="5 4" />
-      <text x="96" y="238" fill="#131c24" font-family="IBM Plex Mono, monospace" font-size="14">${item.example}</text>
-      <text x="96" y="268" fill="#4b5a68" font-family="Plus Jakarta Sans, sans-serif" font-size="13">Dokumentasi foto asli bengkel menunggu penyalinan aset terverifikasi.</text>
+      <rect x="72" y="198" width="496" height="114" rx="8" fill="#eef3f7" stroke="#0f394c" stroke-dasharray="5 4" />
+      <text x="96" y="236" fill="#131c24" font-family="IBM Plex Mono, monospace" font-size="13.5">${exampleSvg}</text>
+      <text x="96" y="${noteY}" fill="#4b5a68" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5">Dokumentasi foto asli bengkel menunggu penyalinan aset terverifikasi.</text>
     </svg>
   `;
 }
