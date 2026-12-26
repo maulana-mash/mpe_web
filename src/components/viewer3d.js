@@ -99,11 +99,17 @@ export class ProductViewer3D {
       return;
     }
 
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const isMobileOrLight =
+      window.matchMedia?.('(pointer: coarse)')?.matches ||
+      (navigator.hardwareConcurrency || 4) <= 4;
+    this.isMobileOrLight = isMobileOrLight;
+
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobileOrLight ? 1.25 : 1.5));
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.08;
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    this.renderer.shadowMap.autoUpdate = false;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
 
     this.scene = new THREE.Scene();
@@ -125,17 +131,20 @@ export class ProductViewer3D {
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
-    this.controls.dampingFactor = 0.08;
+    this.controls.dampingFactor = 0.12;
     this.controls.minDistance = 0.5;
     this.controls.maxDistance = 9.0;
     this.controls.maxPolarAngle = Math.PI * 0.49;
-    this.controls.addEventListener('change', () => this.requestRender());
+    this.controls.addEventListener('change', () => {
+      if (!this.isUpdatingControls) this.requestRender();
+    });
 
     // Pencahayaan 3 titik studio industri
     const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
     keyLight.position.set(3.8, 5.6, 3.2);
     keyLight.castShadow = true;
-    keyLight.shadow.mapSize.set(1024, 1024);
+    const shadowSize = isMobileOrLight ? 512 : 1024;
+    keyLight.shadow.mapSize.set(shadowSize, shadowSize);
     keyLight.shadow.camera.near = 0.5;
     keyLight.shadow.camera.far = 16;
     const d = 3.2;
@@ -175,14 +184,26 @@ export class ProductViewer3D {
     this.textures.satin = createSurfaceTexture('satin');
     this.textures.grain = createSurfaceTexture('grain');
 
-    // Material bantu konstan (krom mirror untuk kran/bevel, karet hitam untuk kaki/roda, panel gelap)
-    this.chromeMat = new THREE.MeshPhysicalMaterial({
-      color: 0xf4f7fb,
-      metalness: 1.0,
-      roughness: 0.045,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.03,
-      envMapIntensity: 1.85,
+    // Material bantu konstan (hemat shader GPU & tanpa kebocoran memori saat ganti ukuran)
+    this.chromeMat = new THREE.MeshStandardMaterial({
+      color: 0xf0f5fa,
+      metalness: 0.96,
+      roughness: 0.08,
+      envMapIntensity: 1.65,
+    });
+    this.glassMat = new THREE.MeshStandardMaterial({
+      color: 0xdbeefa,
+      transparent: true,
+      opacity: 0.24,
+      roughness: 0.08,
+      metalness: 0.18,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+    this.redWheelMat = new THREE.MeshStandardMaterial({
+      color: 0xc9332b,
+      roughness: 0.42,
+      metalness: 0.08,
     });
     this.rubberMat = new THREE.MeshStandardMaterial({
       color: 0x1c2127,
@@ -225,14 +246,20 @@ export class ProductViewer3D {
     const fin = FINISHES[finishId] || FINISHES.hairline;
     const p = fin.pbr;
     const mapTex = p.brushed !== 'none' ? this.textures[p.brushed] : null;
-    const mat = new THREE.MeshPhysicalMaterial({
+    const baseOpts = {
       color: p.color,
       metalness: p.metalness,
       roughness: p.roughness,
-      clearcoat: p.clearcoat,
-      clearcoatRoughness: p.clearcoatRoughness,
       envMapIntensity: p.envMapIntensity,
-    });
+    };
+    const mat =
+      p.clearcoat > 0.2
+        ? new THREE.MeshPhysicalMaterial({
+            ...baseOpts,
+            clearcoat: p.clearcoat,
+            clearcoatRoughness: p.clearcoatRoughness,
+          })
+        : new THREE.MeshStandardMaterial(baseOpts);
     if (mapTex) {
       mat.roughnessMap = mapTex;
       mat.bumpMap = mapTex;
@@ -312,9 +339,9 @@ export class ProductViewer3D {
         break;
     }
 
-    // Aktifkan shadow pada semua mesh produk
+    // Aktifkan shadow pada mesh padat produk (lewati kaca transparan agar pass shadow ringan)
     group.traverse((obj) => {
-      if (obj.isMesh) {
+      if (obj.isMesh && !obj.userData.noShadow) {
         obj.castShadow = true;
         obj.receiveShadow = true;
       }
@@ -322,6 +349,7 @@ export class ProductViewer3D {
 
     this.productGroup = group;
     this.scene.add(group);
+    this.renderer.shadowMap.needsUpdate = true;
 
     // Tambah garis dimensi lantai tipis (P dan L)
     this.buildDimensionGuides(L, W, isSmall ? W : H);
@@ -393,25 +421,18 @@ export class ProductViewer3D {
       group.add(brk);
     }
 
-    // Sneeze guard kaca miring + tiang penyangga pipa stainless miring
+    // Sneeze guard kaca miring ringan (tanpa transmission render-pass ganda agar 60 FPS saat orbit)
     const guardH = Math.max(0.2, H - deckY);
-    const glassMat = new THREE.MeshPhysicalMaterial({
-      color: 0xdbeefa,
-      transparent: true,
-      opacity: 0.34,
-      roughness: 0.08,
-      metalness: 0.05,
-      transmission: 0.15,
-      depthWrite: false,
-    });
-    const glassTop = new THREE.Mesh(new THREE.BoxGeometry(L - 0.04, 0.01, W * 0.5), glassMat);
+    const glassTop = new THREE.Mesh(new THREE.BoxGeometry(L - 0.04, 0.01, W * 0.5), this.glassMat);
     glassTop.position.set(0, deckY + guardH, -W * 0.05);
     glassTop.rotation.x = 0.24;
+    glassTop.userData.noShadow = true;
     group.add(glassTop);
 
-    const glassFront = new THREE.Mesh(new THREE.BoxGeometry(L - 0.04, guardH * 0.86, 0.01), glassMat);
+    const glassFront = new THREE.Mesh(new THREE.BoxGeometry(L - 0.04, guardH * 0.86, 0.01), this.glassMat);
     glassFront.position.set(0, deckY + guardH * 0.5, W * 0.16);
     glassFront.rotation.x = -0.34;
+    glassFront.userData.noShadow = true;
     group.add(glassFront);
 
     const postCount = Math.max(2, Math.round(L / 0.9) + 1);
@@ -742,8 +763,7 @@ export class ProductViewer3D {
     const frameW = W * 0.74;
     const frameX = -L * 0.1;
 
-    // 4 kaki pipa hollow stainless + roda kastor industri merah
-    const redWheelMat = new THREE.MeshStandardMaterial({ color: 0xc9332b, roughness: 0.42, metalness: 0.08 });
+    // 4 kaki pipa hollow stainless + roda kastor industri merah (material konstan cached)
     const legSpan = Math.max(0.24, deckY - wheelH);
     const postGeo = new THREE.BoxGeometry(0.044, legSpan, 0.044);
     const wheelGeo = new THREE.CylinderGeometry(wheelR, wheelR, 0.036, 20);
@@ -759,7 +779,7 @@ export class ProductViewer3D {
         fork.position.set(px, wheelR + 0.05, pz);
         group.add(fork);
 
-        const wheel = new THREE.Mesh(wheelGeo, redWheelMat);
+        const wheel = new THREE.Mesh(wheelGeo, this.redWheelMat);
         wheel.rotation.x = Math.PI / 2;
         wheel.position.set(px, wheelR, pz);
         group.add(wheel);
@@ -890,9 +910,13 @@ export class ProductViewer3D {
   renderFrame() {
     this.rafId = null;
     if (this.disposed || !this.renderer) return;
-    const moved = this.controls.update();
+    if (!this.container.clientWidth || !this.container.clientHeight) return;
+    const prevPos = this.camera.position.clone();
+    this.isUpdatingControls = true;
+    this.controls.update();
+    this.isUpdatingControls = false;
     this.renderer.render(this.scene, this.camera);
-    if (moved) {
+    if (this.camera.position.distanceToSquared(prevPos) > 1e-6) {
       this.rafId = requestAnimationFrame(() => this.renderFrame());
     }
   }
@@ -926,6 +950,8 @@ export class ProductViewer3D {
     }
     Object.values(this.textures).forEach((t) => t.dispose());
     this.chromeMat?.dispose();
+    this.glassMat?.dispose();
+    this.redWheelMat?.dispose();
     this.rubberMat?.dispose();
     this.panelDarkMat?.dispose();
     this.accentIndicatorMat?.dispose();
