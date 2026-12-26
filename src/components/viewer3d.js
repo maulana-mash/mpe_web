@@ -1,6 +1,6 @@
-// Preview 3D PBR Realistis Parametrik (Three.js WebGL)
-// Menggunakan RoomEnvironment studio reflection, tekstur brushed stainless prosedural,
-// ACESFilmicToneMapping, OrbitControls, dan on-demand rendering hemat GPU.
+// Preview 3D PBR Realistis Parametrik (Three.js WebGL: F1R + F3 + F7 + Paket R2: M01-M06 & V01-V03)
+// Auto-frame kamera penuh pada setiap perubahan dimensi/varian (vFov + hFov + margin ruang tombol),
+// menjaga arah orbit manual pengguna, mendukung varian ducting persegi vs bulat & outlet manifold vs kabinet.
 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -18,7 +18,6 @@ function createSurfaceTexture(mode) {
   if (mode === 'hairline') {
     ctx.fillStyle = '#c8c8c8';
     ctx.fillRect(0, 0, size, size);
-    // Guratan brushed stainless searah horizontal halus
     for (let y = 0; y < size; y += 1) {
       const shade = 180 + Math.floor(Math.sin(y * 0.9) * 14 + (Math.random() - 0.5) * 32);
       ctx.fillStyle = `rgb(${shade},${shade},${shade})`;
@@ -66,9 +65,12 @@ export class ProductViewer3D {
     this.dimGroup = null;
     this.textures = {};
     this.lastProductId = null;
+    this.lastVariantId = null;
     this.lastGeometryKey = null;
     this.lastFinishId = null;
     this.rebuildCount = 0;
+    this.userHasOrbited = false;
+    this.isUpdatingControls = false;
 
     // Preflight WebGL sebelum instansiasi Three.js agar simulasi no-WebGL bebas console.error
     let hasWebGL = false;
@@ -120,34 +122,35 @@ export class ProductViewer3D {
       this.scene.background = new THREE.Color(0xeef3f7);
     }
 
-    // Environment studio prosedural (penting agar permukaan chrome/stainless memantul realistis)
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     this.envRenderTarget = pmrem.fromScene(new RoomEnvironment(), 0.04);
     this.scene.environment = this.envRenderTarget.texture;
     pmrem.dispose();
 
-    this.camera = new THREE.PerspectiveCamera(34, 16 / 10, 0.05, 40);
+    this.camera = new THREE.PerspectiveCamera(34, 16 / 10, 0.02, 80);
     this.camera.position.set(2.35, 1.55, 2.55);
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.12;
-    this.controls.minDistance = 0.5;
-    this.controls.maxDistance = 9.0;
+    this.controls.minDistance = 0.25;
+    this.controls.maxDistance = 18.0;
     this.controls.maxPolarAngle = Math.PI * 0.49;
+    this.controls.addEventListener('start', () => {
+      this.userHasOrbited = true;
+    });
     this.controls.addEventListener('change', () => {
       if (!this.isUpdatingControls) this.requestRender();
     });
 
-    // Pencahayaan 3 titik studio industri
     const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
     keyLight.position.set(3.8, 5.6, 3.2);
     keyLight.castShadow = true;
     const shadowSize = isMobileOrLight ? 512 : 1024;
     keyLight.shadow.mapSize.set(shadowSize, shadowSize);
     keyLight.shadow.camera.near = 0.5;
-    keyLight.shadow.camera.far = 16;
-    const d = 3.2;
+    keyLight.shadow.camera.far = 20;
+    const d = 4.2;
     keyLight.shadow.camera.left = -d;
     keyLight.shadow.camera.right = d;
     keyLight.shadow.camera.top = d;
@@ -163,8 +166,7 @@ export class ProductViewer3D {
     rimLight.position.set(0.5, 2.2, -4.2);
     this.scene.add(rimLight);
 
-    // Lantai studio shadow catcher + grid kalibrasi sangat tipis
-    const floorGeo = new THREE.PlaneGeometry(14, 14);
+    const floorGeo = new THREE.PlaneGeometry(18, 18);
     const floorMat = new THREE.ShadowMaterial({ opacity: transparentBg ? 0.19 : 0.16 });
     const floor = new THREE.Mesh(floorGeo, floorMat);
     floor.rotation.x = -Math.PI / 2;
@@ -172,19 +174,17 @@ export class ProductViewer3D {
     this.scene.add(floor);
 
     if (showGrid) {
-      const grid = new THREE.GridHelper(6, 24, 0x9fb2c2, 0xcad6e0);
+      const grid = new THREE.GridHelper(8, 32, 0x9fb2c2, 0xcad6e0);
       grid.position.y = 0.001;
       grid.material.opacity = 0.42;
       grid.material.transparent = true;
       this.scene.add(grid);
     }
 
-    // Pre-generate procedural surface maps
     this.textures.hairline = createSurfaceTexture('hairline');
     this.textures.satin = createSurfaceTexture('satin');
     this.textures.grain = createSurfaceTexture('grain');
 
-    // Material bantu konstan (hemat shader GPU & tanpa kebocoran memori saat ganti ukuran)
     this.chromeMat = new THREE.MeshStandardMaterial({
       color: 0xf0f5fa,
       metalness: 0.96,
@@ -229,6 +229,15 @@ export class ProductViewer3D {
 
     this.resizeObserver = new ResizeObserver(() => this.handleResize());
     this.resizeObserver.observe(this.container);
+    this.onVisibilityChange = () => {
+      if (document.hidden && this.rafId) {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+      } else if (!document.hidden) {
+        this.requestRender();
+      }
+    };
+    document.addEventListener('visibilitychange', this.onVisibilityChange);
     this.handleResize();
   }
 
@@ -239,6 +248,9 @@ export class ProductViewer3D {
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h, false);
+    if (this.productGroup) {
+      this.fitCameraToGroup(this.productGroup, { preserveDirection: this.userHasOrbited });
+    }
     this.requestRender();
   }
 
@@ -287,29 +299,46 @@ export class ProductViewer3D {
     this.requestRender();
   }
 
-  updateModel({ product, lengthMm, widthMm, heightMm, thicknessMm, finishId, components = null, geometryKey = null }) {
+  updateModel({
+    product,
+    variantId = null,
+    lengthMm,
+    widthMm,
+    heightMm,
+    thicknessMm,
+    finishId,
+    components = null,
+    geometryKey = null,
+  }) {
     if (this.disposed || !this.renderer) return;
-    const nextKey = geometryKey || [product.id, lengthMm, widthMm, heightMm, thicknessMm].join('|');
+    const resolvedVariant = variantId || product.defaultVariant || 'default';
+    const nextKey = geometryKey || [product.id, resolvedVariant, lengthMm, widthMm, heightMm, thicknessMm].join('|');
     if (this.productGroup && this.lastGeometryKey === nextKey) {
       this.updateFinishOnly(finishId);
       return;
     }
 
+    const productChanged = this.lastProductId !== product.id || this.lastVariantId !== resolvedVariant;
     this.clearProductGroup();
     this.rebuildCount += 1;
     this.lastGeometryKey = nextKey;
     this.lastFinishId = finishId;
-    const resolvedComponents = components || computeComponentList({ product, lengthMm, widthMm, heightMm, thicknessMm });
+    this.lastProductId = product.id;
+    this.lastVariantId = resolvedVariant;
+    if (productChanged) {
+      this.userHasOrbited = false;
+    }
+
+    const resolvedComponents =
+      components || computeComponentList({ product, variantId: resolvedVariant, lengthMm, widthMm, heightMm, thicknessMm });
 
     const group = new THREE.Group();
     const primaryMat = this.buildPrimaryMaterial(finishId);
-    // Inner stainless sedikit lebih gelap untuk kesan kedalaman rongga
     const cavityMat = primaryMat.clone();
     cavityMat.color.multiplyScalar(0.76);
     cavityMat.roughness = Math.min(1, primaryMat.roughness + 0.08);
     this.activeDynamicMaterials = [primaryMat, cavityMat];
 
-    // Skala real-world 1 unit Three.js = 1 meter, lalu normalisasi skala untuk Blade kecil agar nyaman dilihat
     const isSmall = product.geometry === 'blade-plate';
     const unitScale = isSmall ? 3.4 : 1.0;
     const L = (lengthMm / 1000) * unitScale;
@@ -319,19 +348,19 @@ export class ProductViewer3D {
 
     switch (product.geometry) {
       case 'open-box':
-        this.buildBainMarie(group, { L, W, H, t, lengthMm, components: resolvedComponents, primaryMat, cavityMat });
+        this.buildBainMarie(group, { L, W, H, t, variantId: resolvedVariant, components: resolvedComponents, primaryMat, cavityMat });
         break;
       case 'trough-bin':
         this.buildBakUrai(group, { L, W, H, t, components: resolvedComponents, primaryMat, cavityMat });
         break;
       case 'blade-plate':
-        this.buildBladeCustom(group, { L, W, H, lengthMm, components: resolvedComponents, primaryMat });
+        this.buildBladeCustom(group, { L, W, H, components: resolvedComponents, primaryMat });
         break;
       case 'duct-channel':
-        this.buildDucting(group, { L, W, H, t, components: resolvedComponents, primaryMat, cavityMat });
+        this.buildDucting(group, { L, W, H, t, variantId: resolvedVariant, components: resolvedComponents, primaryMat, cavityMat });
         break;
       case 'outlet-station':
-        this.buildDrinkingOutlet(group, { L, W, H, lengthMm, components: resolvedComponents, primaryMat, cavityMat });
+        this.buildDrinkingOutlet(group, { L, W, H, variantId: resolvedVariant, components: resolvedComponents, primaryMat, cavityMat });
         break;
       case 'machine-enclosure':
       default:
@@ -339,7 +368,6 @@ export class ProductViewer3D {
         break;
     }
 
-    // Aktifkan shadow pada mesh padat produk (lewati kaca transparan agar pass shadow ringan)
     group.traverse((obj) => {
       if (obj.isMesh && !obj.userData.noShadow) {
         obj.castShadow = true;
@@ -351,26 +379,62 @@ export class ProductViewer3D {
     this.scene.add(group);
     this.renderer.shadowMap.needsUpdate = true;
 
-    // Tambah garis dimensi lantai tipis (P dan L)
     this.buildDimensionGuides(L, W, isSmall ? W : H);
 
-    // Reframe kamera otomatis saat ganti jenis produk
-    if (this.lastProductId !== product.id) {
-      this.lastProductId = product.id;
-      this.fitCameraToGroup(group);
-    }
-
+    // V01: Selalu sesuaikan kamera ke bounding box dunia produk saat dimensi atau varian berubah
+    this.fitCameraToGroup(group, { preserveDirection: !productChanged && this.userHasOrbited });
     this.requestRender();
   }
 
-  buildBainMarie(group, { L, W, H, components, primaryMat, cavityMat }) {
-    // Sesuai foto asli bain-marie/1.webp: kabinet stainless penuh, tutup GN pan bertangkai, rel nampan 3 pipa, kaca sneeze guard miring
+  buildBainMarie(group, { L, W, H, variantId, components, primaryMat, cavityMat }) {
+    const isTableOpen = variantId === 'table-open';
+    const panCount = components?.panCount || 4;
+    const padX = Math.min(0.08, L * 0.06);
+    const gap = 0.028;
+    const panW = (L - padX * 2 - gap * (panCount - 1)) / panCount;
+    const panD = W * 0.62;
+
+    if (isTableOpen) {
+      const legH = H * 0.56;
+      const bodyH = H - legH;
+      const body = new THREE.Mesh(new THREE.BoxGeometry(L, bodyH, W), primaryMat);
+      body.position.y = legH + bodyH / 2;
+      group.add(body);
+      const topLip = new THREE.Mesh(new THREE.BoxGeometry(L + 0.025, 0.024, W + 0.025), primaryMat);
+      topLip.position.y = H - 0.012;
+      group.add(topLip);
+      for (let i = 0; i < panCount; i++) {
+        const px = -L / 2 + padX + panW / 2 + i * (panW + gap);
+        const rim = new THREE.Mesh(new THREE.BoxGeometry(panW + 0.014, 0.014, panD + 0.014), this.chromeMat);
+        rim.position.set(px, H + 0.005, 0);
+        group.add(rim);
+        const lid = new THREE.Mesh(new THREE.BoxGeometry(panW - 0.008, 0.012, panD - 0.008), cavityMat);
+        lid.position.set(px, H + 0.009, 0);
+        group.add(lid);
+      }
+      const legPerSide = Math.max(2, Math.round((components?.legCount || 4) / 2));
+      const legR = Math.min(0.024, Math.min(L, W) * 0.04);
+      const lz = W / 2 - 0.06;
+      const legGeo = new THREE.CylinderGeometry(legR, legR, legH, 18);
+      for (let i = 0; i < legPerSide; i++) {
+        const lx = -L / 2 + 0.06 + (i * (L - 0.12)) / Math.max(1, legPerSide - 1);
+        for (const sz of [-1, 1]) {
+          const leg = new THREE.Mesh(legGeo, this.chromeMat);
+          leg.position.set(lx, legH / 2, sz * lz);
+          group.add(leg);
+        }
+      }
+      const shelf = new THREE.Mesh(new THREE.BoxGeometry(L - 0.08, 0.022, W - 0.08), primaryMat);
+      shelf.position.y = legH * 0.3;
+      group.add(shelf);
+      return;
+    }
+
     const plinthH = 0.04;
     const deckY = H * 0.74;
     const cabH = deckY - plinthH;
     const cabY = plinthH + cabH / 2;
 
-    // Plinth kaki gelap + kabinet stainless penuh sampai bawah
     const plinth = new THREE.Mesh(new THREE.BoxGeometry(L - 0.04, plinthH, W - 0.04), this.rubberMat);
     plinth.position.y = plinthH / 2;
     group.add(plinth);
@@ -383,13 +447,6 @@ export class ProductViewer3D {
     topLip.position.y = deckY - 0.013;
     group.add(topLip);
 
-    // Slot panci GN dari Single Source of Truth specEngine (100% identik dengan Blueprint 2D: T04)
-    const panCount = components?.panCount || 4;
-    const padX = Math.min(0.08, L * 0.06);
-    const gap = 0.028;
-    const panW = (L - padX * 2 - gap * (panCount - 1)) / panCount;
-    const panD = W * 0.62;
-
     for (let i = 0; i < panCount; i++) {
       const px = -L / 2 + padX + panW / 2 + i * (panW + gap);
       const rim = new THREE.Mesh(new THREE.BoxGeometry(panW + 0.014, 0.014, panD + 0.014), this.chromeMat);
@@ -398,13 +455,11 @@ export class ProductViewer3D {
       const lid = new THREE.Mesh(new THREE.BoxGeometry(panW - 0.008, 0.012, panD - 0.008), cavityMat);
       lid.position.set(px, deckY + 0.009, -W * 0.04);
       group.add(lid);
-      // Pegangan cekung kecil pada tutup GN pan
       const handle = new THREE.Mesh(new THREE.BoxGeometry(Math.min(0.07, panW * 0.3), 0.014, 0.022), this.chromeMat);
       handle.position.set(px, deckY + 0.018, -W * 0.04);
       group.add(handle);
     }
 
-    // Rel nampan depan (3 batang pipa stainless horizontal / tray slide)
     const railZ = W / 2 + 0.07;
     const railY = deckY - 0.045;
     for (let r = 0; r < 3; r++) {
@@ -421,7 +476,6 @@ export class ProductViewer3D {
       group.add(brk);
     }
 
-    // Sneeze guard kaca miring ringan (tanpa transmission render-pass ganda agar 60 FPS saat orbit)
     const guardH = Math.max(0.2, H - deckY);
     const glassTop = new THREE.Mesh(new THREE.BoxGeometry(L - 0.04, 0.01, W * 0.5), this.glassMat);
     glassTop.position.set(0, deckY + guardH, -W * 0.05);
@@ -448,7 +502,6 @@ export class ProductViewer3D {
       group.add(post);
     }
 
-    // Panel kontrol thermostat & lampu indikator di sisi depan kabinet
     const panelW = Math.min(0.24, L * 0.2);
     const panelH = Math.min(0.11, cabH * 0.26);
     const panelY = deckY - cabH * 0.36;
@@ -468,19 +521,16 @@ export class ProductViewer3D {
   }
 
   buildBakUrai(group, { L, W, H, t, components, primaryMat, cavityMat }) {
-    // Sesuai foto asli bak-urai-tembakau/2.webp & 1.webp: hopper bersayap miring + chute depan + rangka kotak terbuka beroda kastor
     const wheelH = 0.1;
     const legH = Math.max(0.32, H * 0.56);
     const wingH = Math.max(0.22, H - legH);
     const deckT = Math.max(0.018, t);
     const flare = Math.min(0.18, W * 0.22);
 
-    // Alas meja stainless datar di atas rangka
     const deck = new THREE.Mesh(new THREE.BoxGeometry(L, deckT, W), cavityMat);
     deck.position.y = legH + deckT / 2;
     group.add(deck);
 
-    // 4 sayap hopper miring (flared trapezoidal wings) di sekeliling meja
     const backWing = new THREE.Mesh(new THREE.BoxGeometry(L + flare * 1.4, wingH, deckT), primaryMat);
     backWing.position.set(0, legH + wingH * 0.45, -W / 2 - flare * 0.42);
     backWing.rotation.x = -0.52;
@@ -496,7 +546,6 @@ export class ProductViewer3D {
     rightWing.rotation.z = -0.52;
     group.add(rightWing);
 
-    // Dinding depan terbelah dengan corong keluar (discharge chute) di kiri depan
     const frontLeftW = L * 0.24;
     const frontRightW = L * 0.48;
     const frontL = new THREE.Mesh(new THREE.BoxGeometry(frontLeftW, wingH * 0.85, deckT), primaryMat);
@@ -509,7 +558,6 @@ export class ProductViewer3D {
     frontR.rotation.x = 0.48;
     group.add(frontR);
 
-    // Corong discharge chute menonjol ke depan
     const chuteX = -L * 0.14;
     const chuteW = L * 0.26;
     const chuteBot = new THREE.Mesh(new THREE.BoxGeometry(chuteW, deckT, 0.24), primaryMat);
@@ -522,7 +570,6 @@ export class ProductViewer3D {
       group.add(cWall);
     }
 
-    // Rangka kaki kotak hollow terbuka + palang penguat bawah + roda kastor (sinkron components.casterCount)
     const perSide = Math.max(2, Math.min(3, Math.round((components?.casterCount || 4) / 2)));
     const legSpan = Math.max(0.14, legH - wheelH);
     const lz = W / 2 - 0.06;
@@ -561,19 +608,15 @@ export class ProductViewer3D {
   }
 
   buildBladeCustom(group, { L, W, H, components, primaryMat }) {
-    // Bilah diposisikan sedikit miring di atas stand penyangga agar sisi bevel & lubang terlihat tajam
-    const bladeThick = Math.max(0.018, H * 1.4);
+    const bladeThick = Math.max(0.008, H * 1.25);
     const bodyWidth = W * 0.76;
     const bevelWidth = W * 0.24;
 
     const bladeAssembly = new THREE.Group();
-
-    // Badan bilah utama (hardened steel)
     const mainSlab = new THREE.Mesh(new THREE.BoxGeometry(L, bladeThick, bodyWidth), primaryMat);
     mainSlab.position.z = -bevelWidth / 2;
     bladeAssembly.add(mainSlab);
 
-    // Sisi bevel mata pisau (geometri wedge krom mengilap tajam)
     const bevelShape = new THREE.Shape();
     bevelShape.moveTo(0, -bladeThick / 2);
     bevelShape.lineTo(bevelWidth, -bladeThick / 2);
@@ -581,63 +624,104 @@ export class ProductViewer3D {
     bevelShape.lineTo(0, bladeThick / 2);
     bevelShape.closePath();
 
-    const bevelGeo = new THREE.ExtrudeGeometry(bevelShape, {
-      depth: L,
-      bevelEnabled: false,
-    });
+    const bevelGeo = new THREE.ExtrudeGeometry(bevelShape, { depth: L, bevelEnabled: false });
     bevelGeo.rotateY(Math.PI / 2);
     bevelGeo.translate(-L / 2, 0, bodyWidth / 2 - bevelWidth / 2);
-    const bevelMesh = new THREE.Mesh(bevelGeo, this.chromeMat);
-    bladeAssembly.add(bevelMesh);
+    bladeAssembly.add(new THREE.Mesh(bevelGeo, this.chromeMat));
 
-    // Lubang mounting countersunk sinkron 100% dengan specEngine & Blueprint 2D
-    const holeCount = components?.holeCount || 3;
+    const holeCount = components?.holeCount || 0;
     const holeR = Math.min(0.024, W * 0.13);
-    const ringGeo = new THREE.CylinderGeometry(holeR * 1.25, holeR * 1.25, bladeThick + 0.003, 20);
-    const coreGeo = new THREE.CylinderGeometry(holeR * 0.85, holeR * 0.85, bladeThick + 0.006, 20);
-
-    for (let i = 0; i < holeCount; i++) {
-      const hx = -L / 2 + (L / (holeCount + 1)) * (i + 1);
-      const ring = new THREE.Mesh(ringGeo, this.chromeMat);
-      ring.position.set(hx, 0, -bevelWidth * 0.65);
-      bladeAssembly.add(ring);
-
-      const core = new THREE.Mesh(coreGeo, this.panelDarkMat);
-      core.position.set(hx, 0, -bevelWidth * 0.65);
-      bladeAssembly.add(core);
+    if (holeCount > 0) {
+      const ringGeo = new THREE.CylinderGeometry(holeR * 1.25, holeR * 1.25, bladeThick + 0.003, 20);
+      const coreGeo = new THREE.CylinderGeometry(holeR * 0.85, holeR * 0.85, bladeThick + 0.006, 20);
+      for (let i = 0; i < holeCount; i++) {
+        const hx = -L / 2 + (L / (holeCount + 1)) * (i + 1);
+        const ring = new THREE.Mesh(ringGeo, this.chromeMat);
+        ring.position.set(hx, 0, -bevelWidth * 0.65);
+        bladeAssembly.add(ring);
+        const core = new THREE.Mesh(coreGeo, this.panelDarkMat);
+        core.position.set(hx, 0, -bevelWidth * 0.65);
+        bladeAssembly.add(core);
+      }
     }
 
-    // Angkat sedikit di atas dua blok dudukan inspeksi
-    bladeAssembly.position.y = Math.max(0.08, W * 0.32);
+    bladeAssembly.position.y = Math.max(0.06, W * 0.32);
     bladeAssembly.rotation.x = 0.24;
     group.add(bladeAssembly);
 
-    const cradleGeo = new THREE.BoxGeometry(0.04, Math.max(0.06, W * 0.25), W * 0.45);
+    const cradleGeo = new THREE.BoxGeometry(Math.min(0.04, L * 0.12), Math.max(0.04, W * 0.25), W * 0.45);
     const c1 = new THREE.Mesh(cradleGeo, this.rubberMat);
-    c1.position.set(-L * 0.3, Math.max(0.03, W * 0.125), 0);
+    c1.position.set(-L * 0.3, Math.max(0.02, W * 0.125), 0);
     group.add(c1);
     const c2 = c1.clone();
     c2.position.x = L * 0.3;
     group.add(c2);
   }
 
-  buildDucting(group, { L, W, H, t, primaryMat, cavityMat }) {
-    // Sesuai foto asli ducting/ducting.webp: pipa silinder bulat stainless + flange bundar berbaut di kedua ujung
-    const radius = Math.max(0.14, Math.min(W, H) * 0.5);
+  buildDucting(group, { L, W, H, t, variantId, components, primaryMat, cavityMat }) {
     const wallT = Math.max(0.012, t);
     const flangeT = 0.022;
+
+    // M06: Model ducting persegi panjang nyata saat varian `rect-straight` dipilih
+    if (variantId === 'rect-straight') {
+      const flangeOut = Math.max(0.045, Math.min(W, H) * 0.14);
+      const centerY = H / 2 + flangeOut + 0.02;
+
+      const top = new THREE.Mesh(new THREE.BoxGeometry(L, wallT, W), primaryMat);
+      top.position.y = centerY + H / 2 - wallT / 2;
+      group.add(top);
+      const bot = top.clone();
+      bot.position.y = centerY - H / 2 + wallT / 2;
+      group.add(bot);
+      const front = new THREE.Mesh(new THREE.BoxGeometry(L, H, wallT), primaryMat);
+      front.position.set(0, centerY, W / 2 - wallT / 2);
+      group.add(front);
+      const back = front.clone();
+      back.position.z = -W / 2 + wallT / 2;
+      group.add(back);
+
+      const innerCore = new THREE.Mesh(new THREE.BoxGeometry(L - 0.01, Math.max(0.04, H - wallT * 2), Math.max(0.04, W - wallT * 2)), cavityMat);
+      innerCore.position.y = centerY;
+      group.add(innerCore);
+
+      const fShape = new THREE.Shape();
+      const fw = W / 2 + flangeOut;
+      const fh = H / 2 + flangeOut;
+      fShape.moveTo(-fw, -fh);
+      fShape.lineTo(fw, -fh);
+      fShape.lineTo(fw, fh);
+      fShape.lineTo(-fw, fh);
+      fShape.closePath();
+      const hole = new THREE.Path();
+      hole.moveTo(-W / 2 + wallT, -H / 2 + wallT);
+      hole.lineTo(W / 2 - wallT, -H / 2 + wallT);
+      hole.lineTo(W / 2 - wallT, H / 2 - wallT);
+      hole.lineTo(-W / 2 + wallT, H / 2 - wallT);
+      hole.closePath();
+      fShape.holes.push(hole);
+      const fGeo = new THREE.ExtrudeGeometry(fShape, { depth: flangeT, bevelEnabled: false });
+      fGeo.rotateY(Math.PI / 2);
+
+      for (const endX of [-L / 2, L / 2 - flangeT]) {
+        const flange = new THREE.Mesh(fGeo, this.chromeMat);
+        flange.position.set(endX, centerY, 0);
+        group.add(flange);
+      }
+      return;
+    }
+
+    // Pipa silinder bulat (diameter = W)
+    const radius = Math.max(0.1, W * 0.5);
     const flangeOut = Math.max(0.048, radius * 0.24);
     const centerY = radius + flangeOut + 0.02;
 
-    // Silinder luar berongga
     const outerGeo = new THREE.CylinderGeometry(radius, radius, L, 36, 1, true);
     outerGeo.rotateZ(Math.PI / 2);
     const outer = new THREE.Mesh(outerGeo, primaryMat);
     outer.position.y = centerY;
     group.add(outer);
 
-    // Dinding bagian dalam lebih gelap
-    const innerGeo = new THREE.CylinderGeometry(Math.max(0.08, radius - wallT), Math.max(0.08, radius - wallT), L, 36, 1, true);
+    const innerGeo = new THREE.CylinderGeometry(Math.max(0.06, radius - wallT), Math.max(0.06, radius - wallT), L, 36, 1, true);
     innerGeo.rotateZ(Math.PI / 2);
     const innerMat = cavityMat.clone();
     innerMat.side = THREE.BackSide;
@@ -645,11 +729,10 @@ export class ProductViewer3D {
     inner.position.y = centerY;
     group.add(inner);
 
-    // Flange bundar + baut hex di kedua ujung pipa
     const flangeShape = new THREE.Shape();
     flangeShape.absarc(0, 0, radius + flangeOut, 0, Math.PI * 2, false);
     const hole = new THREE.Path();
-    hole.absarc(0, 0, Math.max(0.08, radius - wallT), 0, Math.PI * 2, true);
+    hole.absarc(0, 0, Math.max(0.06, radius - wallT), 0, Math.PI * 2, true);
     flangeShape.holes.push(hole);
     const flangeGeo = new THREE.ExtrudeGeometry(flangeShape, { depth: flangeT, bevelEnabled: false, curveSegments: 36 });
     flangeGeo.rotateY(Math.PI / 2);
@@ -657,7 +740,7 @@ export class ProductViewer3D {
     const boltGeo = new THREE.CylinderGeometry(0.0085, 0.0085, flangeT + 0.016, 6);
     boltGeo.rotateZ(Math.PI / 2);
     const boltRadius = radius + flangeOut * 0.56;
-    const boltCount = 8;
+    const boltCount = Math.min(20, Math.max(8, components?.boltPerFlange || 8));
 
     for (const endX of [-L / 2, L / 2 - flangeT]) {
       const flange = new THREE.Mesh(flangeGeo, this.chromeMat);
@@ -673,19 +756,46 @@ export class ProductViewer3D {
     }
   }
 
-  buildDrinkingOutlet(group, { L, W, H, components, primaryMat, cavityMat }) {
-    // Sesuai foto asli drinking-outlet/2.webp: pipa manifold horizontal dinding + mangkuk kerucut stainless + keran bubbler leher angsa
+  buildDrinkingOutlet(group, { L, W, H, variantId, components, primaryMat, cavityMat }) {
+    const tapCount = components?.tapCount || 3;
+
+    // M05: Varian kabinet berdiri lengkap backsplash & basin
+    if (variantId === 'standing-cabinet') {
+      const basinY = H * 0.72;
+      const backH = H - basinY;
+      const backT = 0.09;
+      const cab = new THREE.Mesh(new THREE.BoxGeometry(L, basinY, W), primaryMat);
+      cab.position.y = basinY / 2;
+      group.add(cab);
+      const back = new THREE.Mesh(new THREE.BoxGeometry(L, backH, backT), primaryMat);
+      back.position.set(0, basinY + backH / 2, -W / 2 + backT / 2);
+      group.add(back);
+      const basin = new THREE.Mesh(new THREE.BoxGeometry(L - 0.1, 0.02, W - backT - 0.08), cavityMat);
+      basin.position.set(0, basinY + 0.008, backT / 2);
+      group.add(basin);
+      for (let i = 0; i < tapCount; i++) {
+        const tx = -L / 2 + (L / (tapCount + 1)) * (i + 1);
+        const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.1, 14), this.chromeMat);
+        spout.rotation.x = Math.PI / 2;
+        spout.position.set(tx, basinY + backH * 0.52, -W / 2 + backT + 0.05);
+        group.add(spout);
+        const lever = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.05, 0.01), this.accentIndicatorMat);
+        lever.position.set(tx, basinY + backH * 0.4, -W / 2 + backT + 0.06);
+        group.add(lever);
+      }
+      return;
+    }
+
+    // Varian manifold dinding + mangkuk kerucut
     const pipeR = Math.max(0.048, Math.min(0.07, H * 0.055));
     const pipeY = H * 0.42;
     const wallZ = -W * 0.25;
 
-    // Pipa manifold horizontal utama
     const manifold = new THREE.Mesh(new THREE.CylinderGeometry(pipeR, pipeR, L, 24), primaryMat);
     manifold.rotation.z = Math.PI / 2;
     manifold.position.set(0, pipeY, wallZ + 0.14);
     group.add(manifold);
 
-    // Tutup ujung pipa manifold
     const capGeo = new THREE.CylinderGeometry(pipeR * 1.03, pipeR * 1.03, 0.018, 24);
     capGeo.rotateZ(Math.PI / 2);
     for (const sx of [-1, 1]) {
@@ -694,7 +804,6 @@ export class ProductViewer3D {
       group.add(cap);
     }
 
-    // Flange bundar dudukan dinding di belakang manifold
     const flangeGeo = new THREE.CylinderGeometry(pipeR * 1.5, pipeR * 1.5, 0.018, 24);
     flangeGeo.rotateX(Math.PI / 2);
     for (const bx of [-L * 0.36, 0, L * 0.36]) {
@@ -707,8 +816,6 @@ export class ProductViewer3D {
       group.add(wallFlange);
     }
 
-    // Mangkuk minum kerucut + keran bubbler melengkung dari Single Source of Truth specEngine (T04)
-    const tapCount = components?.tapCount || 3;
     const bowlProfile = [
       new THREE.Vector2(0.032, 0),
       new THREE.Vector2(0.04, 0.02),
@@ -737,7 +844,6 @@ export class ProductViewer3D {
       drain.position.set(tx, pipeY + neckH + 0.015, wallZ + 0.14);
       group.add(drain);
 
-      // Keran leher angsa bubbler krom di tepi mangkuk
       const riser = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.011, 0.14, 14), this.chromeMat);
       riser.position.set(tx + 0.085 * bowlScale, pipeY + neckH + 0.12, wallZ + 0.14);
       riser.rotation.z = 0.18;
@@ -755,7 +861,6 @@ export class ProductViewer3D {
   }
 
   buildCustomMachine(group, { L, W, H, primaryMat, cavityMat }) {
-    // Sesuai foto asli custom-machine/feeding-air-dan-tepung.webp: rangka mobile beroda merah + tangki silinder kiri + hopper kerucut tinggi kanan
     const wheelR = 0.065;
     const wheelH = wheelR * 2 + 0.04;
     const deckY = Math.max(0.62, H * 0.48);
@@ -763,7 +868,6 @@ export class ProductViewer3D {
     const frameW = W * 0.74;
     const frameX = -L * 0.1;
 
-    // 4 kaki pipa hollow stainless + roda kastor industri merah (material konstan cached)
     const legSpan = Math.max(0.24, deckY - wheelH);
     const postGeo = new THREE.BoxGeometry(0.044, legSpan, 0.044);
     const wheelGeo = new THREE.CylinderGeometry(wheelR, wheelR, 0.036, 20);
@@ -786,7 +890,6 @@ export class ProductViewer3D {
       }
     }
 
-    // Rangka meja atas & palang bawah
     const deckFrame = new THREE.Mesh(new THREE.BoxGeometry(frameL, 0.045, frameW), primaryMat);
     deckFrame.position.set(frameX, deckY, 0);
     group.add(deckFrame);
@@ -794,7 +897,6 @@ export class ProductViewer3D {
     lowFrame.position.set(frameX, wheelH + 0.08, 0);
     group.add(lowFrame);
 
-    // Tangki silinder pendek di sisi kiri
     const tankR = Math.min(0.24, frameW * 0.36);
     const tankH = Math.max(0.24, H * 0.2);
     const tank = new THREE.Mesh(new THREE.CylinderGeometry(tankR, tankR, tankH, 28), primaryMat);
@@ -804,13 +906,12 @@ export class ProductViewer3D {
     tankLid.position.set(frameX - frameL * 0.22, deckY + tankH + 0.025, 0);
     group.add(tankLid);
 
-    // Tiang vertikal penyangga hopper kerucut di kanan
     const mastH = Math.max(0.45, H - deckY);
+    const mastX = frameX + frameL * 0.24;
     const mast = new THREE.Mesh(new THREE.BoxGeometry(0.05, mastH, 0.05), primaryMat);
-    mast.position.set(frameX + frameL * 0.24, deckY + mastH / 2, 0);
+    mast.position.set(mastX, deckY + mastH / 2, 0);
     group.add(mast);
 
-    // Hopper kerucut stainless tinggi di sisi kanan
     const hopTopR = Math.min(0.26, frameW * 0.38);
     const hopBotR = 0.055;
     const hopH = Math.max(0.44, H * 0.44);
@@ -823,12 +924,16 @@ export class ProductViewer3D {
     hopRim.position.set(hopX, hopY + hopH / 2, 0);
     group.add(hopRim);
 
-    // Corong keluaran & katup bawah hopper
+    // Lengan penyambung horizontal dari tiang mast ke hopper agar struktur terhubung kokoh
+    const armLen = Math.max(0.08, Math.abs(hopX - mastX));
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(armLen, 0.04, 0.04), primaryMat);
+    arm.position.set((mastX + hopX) / 2, deckY + hopH * 0.55, 0);
+    group.add(arm);
+
     const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.028, 0.16, 16), this.chromeMat);
     spout.position.set(hopX, deckY, 0);
     group.add(spout);
 
-    // Kotak kontrol saklar & pelindung sabuk samping
     const ctrl = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.16, 0.16), cavityMat);
     ctrl.position.set(frameX + frameL * 0.14, deckY + 0.11, 0);
     group.add(ctrl);
@@ -852,55 +957,81 @@ export class ProductViewer3D {
 
     const g = new THREE.Group();
     const lineMat = new THREE.LineBasicMaterial({ color: 0xc94e16 });
-    const offset = 0.14;
+    const offset = Math.max(0.08, Math.min(0.18, Math.min(L, W) * 0.16));
 
-    // Garis panjang P (sumbu X)
-    const pPts = [
-      new THREE.Vector3(-L / 2, 0.005, W / 2 + offset),
-      new THREE.Vector3(L / 2, 0.005, W / 2 + offset),
-    ];
+    const pPts = [new THREE.Vector3(-L / 2, 0.005, W / 2 + offset), new THREE.Vector3(L / 2, 0.005, W / 2 + offset)];
     g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pPts), lineMat));
 
-    // Garis lebar L (sumbu Z)
-    const wPts = [
-      new THREE.Vector3(L / 2 + offset, 0.005, -W / 2),
-      new THREE.Vector3(L / 2 + offset, 0.005, W / 2),
-    ];
+    const wPts = [new THREE.Vector3(L / 2 + offset, 0.005, -W / 2), new THREE.Vector3(L / 2 + offset, 0.005, W / 2)];
     g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(wPts), lineMat));
 
-    // Garis tinggi T (sumbu Y)
-    const hPts = [
-      new THREE.Vector3(-L / 2 - offset, 0, -W / 2),
-      new THREE.Vector3(-L / 2 - offset, H, -W / 2),
-    ];
+    const hPts = [new THREE.Vector3(-L / 2 - offset, 0, -W / 2), new THREE.Vector3(-L / 2 - offset, H, -W / 2)];
     g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(hPts), lineMat));
 
     this.dimGroup = g;
     this.scene.add(g);
   }
 
-  fitCameraToGroup(group) {
+  /**
+   * V01: Hitung jarak kamera tepat dari bounding box dunia `productGroup` terhadap vFov DAN hFov
+   * ditambah margin aman untuk tombol kontrol, sehingga Blade 1200x250x25 maupun Mesin 4000x2200x2400
+   * tidak pernah terpotong tepi layar tanpa perlu menekan Reset.
+   */
+  fitCameraToGroup(group, { preserveDirection = false } = {}) {
+    group.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(group);
+    if (box.isEmpty()) return;
+
     const size = box.getSize(new THREE.Vector3());
     const center = box.getCenter(new THREE.Vector3());
-    const maxDim = Math.max(size.x, size.y, size.z, 0.45);
-    const fovRad = (this.camera.fov * Math.PI) / 180;
-    const dist = (maxDim / (2 * Math.tan(fovRad / 2))) * 1.62;
+    const sphere = box.getBoundingSphere(new THREE.Sphere());
+    const radius = Math.max(sphere.radius, 0.12);
 
+    const vFov = THREE.MathUtils.degToRad(this.camera.fov);
+    const aspect = Math.max(0.5, this.camera.aspect || 1.6);
+    const hFov = 2 * Math.atan(Math.tan(vFov / 2) * aspect);
+
+    const distV = radius / Math.sin(vFov / 2);
+    const distH = radius / Math.sin(hFov / 2);
+    const fitDist = Math.max(distV, distH) * 1.18;
+
+    const dir = new THREE.Vector3(0.72, 0.48, 0.85).normalize();
+    if (preserveDirection) {
+      const currentOffset = this.camera.position.clone().sub(this.controls.target);
+      if (currentOffset.lengthSq() > 1e-4) {
+        dir.copy(currentOffset.normalize());
+      }
+    }
+
+    this.camera.near = Math.max(0.01, fitDist / 100);
+    this.camera.far = Math.max(40, fitDist * 10 + Math.max(size.x, size.y, size.z) * 4);
+    this.camera.updateProjectionMatrix();
+
+    this.controls.minDistance = Math.max(0.15, radius * 0.65);
+    this.controls.maxDistance = Math.max(12, fitDist * 3.5);
+    this.isUpdatingControls = true;
     this.controls.target.copy(center);
-    this.camera.position.set(center.x + dist * 0.72, center.y + dist * 0.48, center.z + dist * 0.85);
+    this.camera.position.copy(center).addScaledVector(dir, fitDist);
     this.controls.update();
+    this.isUpdatingControls = false;
     this.requestRender();
   }
 
-  resetCamera() {
+  fitToScreen() {
     if (this.productGroup) {
-      this.fitCameraToGroup(this.productGroup);
+      this.fitCameraToGroup(this.productGroup, { preserveDirection: true });
+    }
+  }
+
+  resetCamera() {
+    this.userHasOrbited = false;
+    if (this.productGroup) {
+      this.fitCameraToGroup(this.productGroup, { preserveDirection: false });
     }
   }
 
   requestRender() {
-    if (this.disposed || !this.renderer) return;
+    if (this.disposed || !this.renderer || document.hidden) return;
     this.needsRender = true;
     if (!this.rafId) {
       this.rafId = requestAnimationFrame(() => this.renderFrame());
@@ -909,7 +1040,7 @@ export class ProductViewer3D {
 
   renderFrame() {
     this.rafId = null;
-    if (this.disposed || !this.renderer) return;
+    if (this.disposed || !this.renderer || document.hidden) return;
     if (!this.container.clientWidth || !this.container.clientHeight) return;
     const prevPos = this.camera.position.clone();
     this.isUpdatingControls = true;
@@ -940,6 +1071,7 @@ export class ProductViewer3D {
     this.disposed = true;
     if (this.rafId) cancelAnimationFrame(this.rafId);
     if (this.resizeObserver) this.resizeObserver.disconnect();
+    if (this.onVisibilityChange) document.removeEventListener('visibilitychange', this.onVisibilityChange);
     this.clearProductGroup();
     if (this.dimGroup) {
       this.scene.remove(this.dimGroup);

@@ -2,14 +2,15 @@
 declare(strict_types=1);
 
 /**
- * Endpoint Admin Terpisah (Default-Deny, CSRF, Versi Tarif Berriwayat).
- * Tidak pernah ditautkan dari navigasi publik.
+ * Endpoint Admin Terpisah (Paket R4: Default-Deny, CSRF, Inbox Penawaran, & Listing Shopee Resmi).
+ * Setiap aksi non-login wajib memverifikasi sesi + role + CSRF (untuk mutasi) di server.
  */
 
 require_once __DIR__ . '/_bootstrap.php';
 
 $privateBase = getenv('MPE_PRIVATE_DIR') ?: dirname(__DIR__, 2) . '/server_private';
 require_once $privateBase . '/AdminAuth.php';
+require_once $privateBase . '/InquiryStore.php';
 
 $cfg = mpe_load_config();
 mpe_apply_cors_and_method($cfg);
@@ -43,7 +44,8 @@ if ($action === 'get_rules') {
         mpe_send_json($auth['status'], ['ok' => false, 'error' => $auth['error']]);
     }
     $safeRules = $rules;
-    unset($safeRules['adminUsers']); // Jangan kirim hash kata sandi ke browser admin
+    unset($safeRules['adminUsers']);
+    $safeRules['policyMode'] = (string) ($rules['profitMode'] ?? 'margin');
     mpe_send_json(200, [
         'ok' => true,
         'user' => $auth['user'],
@@ -53,6 +55,26 @@ if ($action === 'get_rules') {
     ]);
 }
 
+if ($action === 'list_inquiries') {
+    $auth = MpeAdminAuth::requireRole(['owner', 'pricing_admin', 'sales'], false);
+    if (!$auth['authorized']) {
+        mpe_send_json($auth['status'], ['ok' => false, 'error' => $auth['error']]);
+    }
+    $items = MpeInquiryStore::listRecent($privateBase . '/inquiries_data', 50);
+    mpe_send_json(200, ['ok' => true, 'items' => $items]);
+}
+
+if ($action === 'get_shopee_listings') {
+    $auth = MpeAdminAuth::requireRole(['owner', 'pricing_admin'], false);
+    if (!$auth['authorized']) {
+        mpe_send_json($auth['status'], ['ok' => false, 'error' => $auth['error']]);
+    }
+    $file = is_file($privateBase . '/shopee_listings.php')
+        ? $privateBase . '/shopee_listings.php'
+        : $privateBase . '/shopee_listings.example.php';
+    mpe_send_json(200, ['ok' => true, 'listings' => (array) require $file]);
+}
+
 if ($action === 'save_tariff_version') {
     $csrf = (string) ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? ($input['csrfToken'] ?? ''));
     $auth = MpeAdminAuth::requireRole(['owner'], true, $csrf);
@@ -60,10 +82,10 @@ if ($action === 'save_tariff_version') {
         mpe_send_json($auth['status'], ['ok' => false, 'error' => $auth['error']]);
     }
 
-    $profitMode = (string) ($input['profitMode'] ?? 'margin');
-    $profitRate = (float) ($input['profitRate'] ?? 0.2);
+    $profitMode = (string) ($input['profitMode'] ?? '');
+    $profitRate = (float) ($input['profitRate'] ?? -1);
     if (!in_array($profitMode, ['markup', 'margin'], true) || $profitRate < 0 || ($profitMode === 'margin' && $profitRate >= 1.0)) {
-        mpe_send_json(422, ['ok' => false, 'error' => 'Mode atau nilai profit tidak valid.']);
+        mpe_send_json(422, ['ok' => false, 'error' => 'Mode atau nilai kebijakan tidak valid.']);
     }
 
     $historyDir = $privateBase . '/tariff_history';
@@ -88,4 +110,42 @@ if ($action === 'save_tariff_version') {
     mpe_send_json(200, ['ok' => true, 'version' => $newVersion, 'entry' => $entry]);
 }
 
-mpe_send_json(400, ['ok' => false, 'error' => 'Aksi admin tidak dikenal.']);
+if ($action === 'save_shopee_listing') {
+    $csrf = (string) ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? ($input['csrfToken'] ?? ''));
+    $auth = MpeAdminAuth::requireRole(['owner'], true, $csrf);
+    if (!$auth['authorized']) {
+        mpe_send_json($auth['status'], ['ok' => false, 'error' => $auth['error']]);
+    }
+
+    $productId = preg_replace('/[^a-z0-9-]/', '', (string) ($input['productId'] ?? '')) ?? '';
+    $url = trim((string) ($input['url'] ?? ''));
+    $active = !empty($input['active']);
+    if ($url !== '') {
+        $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+        $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+        if ($scheme !== 'https' || !in_array($host, ['shopee.co.id', 'www.shopee.co.id'], true)) {
+            mpe_send_json(422, ['ok' => false, 'error' => 'URL Shopee wajib menggunakan HTTPS pada domain resmi shopee.co.id.']);
+        }
+    }
+
+    $auditDir = $privateBase . '/tariff_history';
+    if (!is_dir($auditDir)) {
+        @mkdir($auditDir, 0750, true);
+    }
+    $log = [
+        'type' => 'shopee_listing_update',
+        'savedAtUtc' => gmdate('c'),
+        'savedBy' => $auth['user'],
+        'productId' => $productId,
+        'active' => $active && $url !== '',
+        'url' => $url,
+    ];
+    @file_put_contents(
+        $auditDir . '/shopee_audit.jsonl',
+        json_encode($log, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . PHP_EOL,
+        FILE_APPEND | LOCK_EX
+    );
+    mpe_send_json(200, ['ok' => true, 'entry' => $log]);
+}
+
+mpe_send_json(403, ['ok' => false, 'error' => 'Aksi admin ditolak (default-deny).']);

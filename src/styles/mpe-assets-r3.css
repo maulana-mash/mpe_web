@@ -1,0 +1,75 @@
+/* ==========================================================================
+   CV. Mentari Pagi Engineering | Paket R3: Framing Portrait, Fokus Foto 19, & Galeri Detail
+   ========================================================================== */
+
+.project-photo-card.is-portrait .project-photo-trigger,
+.project-photo-trigger.is-contain {
+  background: var(--studio-surface);
+}
+
+.project-photo-trigger img.is-contain,
+.detail-photo-item img.is-contain {
+  object-fit: contain;
+  background: var(--studio-surface);
+}
+
+.project-photo-trigger img.is-focus-bottom,
+.detail-photo-item img.is-focus-bottom {
+  object-position: center 72%;
+}
+
+.project-lightbox-img.is-portrait-full {
+  max-height: 78vh;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  margin-inline: auto;
+  background: var(--studio-surface);
+}
+
+.detail-photo-strip {
+  padding: 1rem 1.15rem 1.15rem;
+  border-top: 1px solid var(--border);
+  background: var(--surface-subtle);
+  display: grid;
+  gap: 0.75rem;
+}
+
+.detail-photo-strip-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.86rem;
+}
+
+.detail-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 0.6rem;
+}
+
+.detail-photo-item {
+  margin: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-inner);
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+.detail-photo-item img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+}
+
+.detail-photo-item figcaption {
+  padding: 0.35rem 0.5rem;
+  font-size: 0.74rem;
+  line-height: 1.3;
+  color: var(--ink-muted);
+}

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Proyek Fabrikasi | CV. Mentari Pagi Engineering</title>
-  <meta name="description" content="Galeri 20 foto asli proyek fabrikasi baja dan stainless steel CV. Mentari Pagi Engineering di Waru, Sidoarjo lintas dapur komersial, tembakau, mesin custom, dan ducting." />
+  <meta name="description" content="Galeri 20 foto hasil fabrikasi baja dan stainless steel CV. Mentari Pagi Engineering di Waru, Sidoarjo lintas dapur komersial, tembakau, mesin custom, dan ducting." />
   <link rel="canonical" data-canonical-path="/proyek/" href="/proyek/" />
   <link rel="stylesheet" href="/src/styles/main.css" />
   <link rel="stylesheet" href="/src/styles/mpe-home.css" />
@@ -28,7 +28,7 @@
       <div class="container">
         <nav class="breadcrumb-nav" aria-label="Breadcrumb"><a href="/">Beranda</a><span>/</span><span>Proyek</span></nav>
         <h1>Dokumentasi Proyek CV. Mentari Pagi Engineering</h1>
-        <p>20 foto asli unit hasil fabrikasi dari arsip situs resmi mentaripagiengineering.com. Pilih sektor industri untuk menyaring dokumentasi, lalu klik foto untuk memperbesar.</p>
+        <p>20 foto contoh hasil pekerjaan fabrikasi baja dan stainless steel MPE. Pilih sektor industri untuk menyaring dokumentasi, lalu klik foto untuk melihat ukuran penuh.</p>
       </div>
     </section>
 
@@ -42,8 +42,17 @@
           <button type="button" class="mpe-filter-tab" data-sector-filter="public" aria-pressed="false">Drinking Outlet (3)</button>
         </div>
 
-        <p id="project-sector-note" class="text-body-muted" aria-live="polite">Menampilkan seluruh 20 dokumentasi foto asli hasil pekerjaan CV. Mentari Pagi Engineering.</p>
-        <div id="projects-gallery-grid" class="projects-gallery-grid" aria-label="Galeri foto proyek asli MPE"></div>
+        <p id="project-sector-note" class="text-body-muted" aria-live="polite">Menampilkan seluruh 20 dokumentasi foto pekerjaan CV. Mentari Pagi Engineering.</p>
+
+        <!-- Fallback HTML dasar (tetap menampilkan foto & tautan langsung saat JavaScript mati: U03) -->
+        <div id="projects-gallery-grid" class="projects-gallery-grid" aria-label="Galeri foto proyek MPE">
+          <figure class="project-photo-card"><a href="/assets/img/projects/bain-marie/1.webp"><img src="/assets/img/projects/bain-marie/1.webp" alt="Contoh proyek Bain Marie Counter #1" width="960" height="960" loading="lazy" /></a><figcaption><strong>Bain Marie Counter #1</strong><span><a href="/products/bain-marie/">Detail Bain Marie</a></span></figcaption></figure>
+          <figure class="project-photo-card"><a href="/assets/img/projects/ducting/ducting.webp"><img src="/assets/img/projects/ducting/ducting.webp" alt="Contoh proyek Pipa Industrial Ducting" width="960" height="807" loading="lazy" /></a><figcaption><strong>Pipa Industrial Ducting</strong><span><a href="/products/ducting/">Detail Ducting</a></span></figcaption></figure>
+          <figure class="project-photo-card"><a href="/assets/img/projects/bak-urai-tembakau/2.webp"><img src="/assets/img/projects/bak-urai-tembakau/2.webp" alt="Contoh proyek Bak Urai Tembakau" width="960" height="720" loading="lazy" /></a><figcaption><strong>Bak Urai Tembakau</strong><span><a href="/products/bak-urai-tembakau/">Detail Bak Urai</a></span></figcaption></figure>
+          <figure class="project-photo-card"><a href="/assets/img/projects/blade-custom/3.webp"><img src="/assets/img/projects/blade-custom/3.webp" alt="Contoh proyek Blade Custom Industri" width="960" height="542" loading="lazy" /></a><figcaption><strong>Blade Custom Presisi</strong><span><a href="/products/blade-custom/">Detail Blade</a></span></figcaption></figure>
+          <figure class="project-photo-card"><a href="/assets/img/projects/custom-machine/feeding-air-dan-tepung.webp"><img src="/assets/img/projects/custom-machine/feeding-air-dan-tepung.webp" alt="Contoh proyek Mesin Feeding Air dan Tepung" width="597" height="960" loading="lazy" /></a><figcaption><strong>Mesin Feeding Air & Tepung</strong><span><a href="/products/custom-machine/">Detail Mesin Custom</a></span></figcaption></figure>
+          <figure class="project-photo-card"><a href="/assets/img/projects/drinking-outlet/2.webp"><img src="/assets/img/projects/drinking-outlet/2.webp" alt="Contoh instalasi Drinking Outlet 4 Mangkuk" width="960" height="708" loading="lazy" /></a><figcaption><strong>Drinking Outlet 4 Mangkuk</strong><span><a href="/products/drinking-outlet/">Detail Drinking Outlet</a></span></figcaption></figure>
+        </div>
 
         <div class="section-more-row">
           <a href="/tentang-kami/#mitra" class="btn btn-ghost">Lihat 8 Mitra & Klien</a>
@@ -60,8 +69,12 @@
         <div>
           <strong id="project-lightbox-title"></strong>
           <div id="project-lightbox-sector" class="mono"></div>
+          <p id="project-lightbox-caption" class="text-body-muted"></p>
         </div>
-        <button type="button" id="project-lightbox-close" class="btn btn-primary btn-sm">Tutup</button>
+        <div class="cta-row">
+          <a id="project-lightbox-product-link" href="/products/" class="btn btn-ghost btn-sm">Lihat Produk</a>
+          <button type="button" id="project-lightbox-close" class="btn btn-primary btn-sm">Tutup</button>
+        </div>
       </div>
     </div>
   </dialog>

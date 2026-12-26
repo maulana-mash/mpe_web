@@ -28,7 +28,7 @@
       <div class="container">
         <nav class="breadcrumb-nav" aria-label="Breadcrumb"><a href="/">Beranda</a><span>/</span><span>Fasilitas</span></nav>
         <h1>10 Fasilitas Workshop CV. Mentari Pagi Engineering</h1>
-        <p>Pilih tahap pengerjaan di sebelah kanan untuk melihat rincian proses, contoh hasil, dan ilustrasi konsep di workshop Medaeng, Waru, Sidoarjo.</p>
+        <p>Pilih tahap pengerjaan untuk melihat rincian proses, contoh hasil, dan ilustrasi alur fabrikasi di workshop Medaeng, Waru, Sidoarjo.</p>
       </div>
     </section>
 
@@ -36,53 +36,56 @@
       <div class="container facilities-showcase">
         <div class="facility-visual-panel">
           <div id="facility-main-frame" class="facility-main-frame">
-            <img src="/assets/img/ilustrasi-laser-cutting.png" alt="Ilustrasi proses Laser Cutting dengan AI" width="640" height="400" />
+            <picture>
+              <source srcset="/assets/img/ilustrasi-laser-cutting.webp" type="image/webp" />
+              <img src="/assets/img/ilustrasi-laser-cutting.png" alt="Ilustrasi AI proses Laser Cutting" width="1120" height="700" fetchpriority="high" />
+            </picture>
           </div>
           <div class="facility-caption-bar">
             <strong id="facility-active-title">02. Laser Cutting (Pemotongan)</strong>
             <p id="facility-active-desc" class="text-body-muted">Pemotongan pelat stainless steel dan mild steel presisi tinggi mengikuti gambar CAD dengan tepi potong bersih siap tekuk.</p>
-            <span id="facility-active-ai" class="facility-ai-badge">Ilustrasi proses dengan AI (05-Ilustrasi-AI-Laser), bukan foto aset mesin pabrik MPE.</span>
+            <span id="facility-active-ai" class="facility-ai-badge">Ilustrasi AI proses Laser Cutting (bukan foto aset mesin pabrik MPE).</span>
           </div>
 
           <div id="facility-thumb-strip" class="facility-thumb-strip is-ten" role="group" aria-label="Pilih ilustrasi dari 10 tahap fasilitas workshop">
             <button type="button" class="facility-thumb-btn" data-facility-thumb="section_designengineering" aria-pressed="false">
-              <div class="facility-thumb-media"><img src="/assets/img/ilustrasi-design-engineering.webp" alt="Ilustrasi AI Design Engineering" width="200" height="125" loading="lazy" /></div>
+              <div class="facility-thumb-media"><img src="/assets/img/ilustrasi-design-engineering.webp" alt="Ilustrasi AI Design Engineering" width="200" height="125" loading="lazy" decoding="async" /></div>
               <span>01. Design Eng.</span>
             </button>
             <button type="button" class="facility-thumb-btn" data-facility-thumb="section_lasercutting" aria-pressed="true">
-              <div class="facility-thumb-media"><img src="/assets/img/ilustrasi-laser-cutting.png" alt="Ilustrasi AI Laser Cutting" width="200" height="125" loading="lazy" /></div>
+              <div class="facility-thumb-media"><picture><source srcset="/assets/img/ilustrasi-laser-cutting-thumb.webp" type="image/webp" /><img src="/assets/img/ilustrasi-laser-cutting.png" alt="Ilustrasi AI Laser Cutting" width="200" height="125" loading="lazy" decoding="async" /></picture></div>
               <span>02. Laser Cutting</span>
             </button>
             <button type="button" class="facility-thumb-btn" data-facility-thumb="section_punchingnibbling" aria-pressed="false">
-              <div class="facility-thumb-media"><img src="/assets/img/ilustrasi-punching-nibbling.webp" alt="Ilustrasi AI Punching dan Nibbling" width="200" height="125" loading="lazy" /></div>
+              <div class="facility-thumb-media"><img src="/assets/img/ilustrasi-punching-nibbling.webp" alt="Ilustrasi AI Punching dan Nibbling" width="200" height="125" loading="lazy" decoding="async" /></div>
               <span>03. Punching</span>
             </button>
             <button type="button" class="facility-thumb-btn" data-facility-thumb="section_bending" aria-pressed="false">
-              <div class="facility-thumb-media"><img src="/assets/img/ilustrasi-bending.png" alt="Ilustrasi AI Tekuk Pelat Bending" width="200" height="125" loading="lazy" /></div>
+              <div class="facility-thumb-media"><picture><source srcset="/assets/img/ilustrasi-bending-thumb.webp" type="image/webp" /><img src="/assets/img/ilustrasi-bending.png" alt="Ilustrasi AI Bending" width="200" height="125" loading="lazy" decoding="async" /></picture></div>
               <span>04. Bending</span>
             </button>
             <button type="button" class="facility-thumb-btn" data-facility-thumb="section_welding" aria-pressed="false">
-              <div class="facility-thumb-media"><img src="/assets/img/ilustrasi-welding-tig.png" alt="Ilustrasi AI Las TIG Argon" width="200" height="125" loading="lazy" /></div>
+              <div class="facility-thumb-media"><picture><source srcset="/assets/img/ilustrasi-welding-tig-thumb.webp" type="image/webp" /><img src="/assets/img/ilustrasi-welding-tig.png" alt="Ilustrasi AI Welding TIG" width="200" height="125" loading="lazy" decoding="async" /></picture></div>
               <span>05. Welding</span>
             </button>
             <button type="button" class="facility-thumb-btn" data-facility-thumb="section_finishingpolish" aria-pressed="false">
-              <div class="facility-thumb-media"><img src="/assets/img/ilustrasi-finishing-polish.webp" alt="Ilustrasi AI Finishing Polish" width="200" height="125" loading="lazy" /></div>
+              <div class="facility-thumb-media"><img src="/assets/img/ilustrasi-finishing-polish.webp" alt="Ilustrasi AI Finishing Polish" width="200" height="125" loading="lazy" decoding="async" /></div>
               <span>06. Finishing</span>
             </button>
             <button type="button" class="facility-thumb-btn" data-facility-thumb="section_painting" aria-pressed="false">
-              <div class="facility-thumb-media"><img src="/assets/img/ilustrasi-painting-coating.webp" alt="Ilustrasi AI Painting dan Coating" width="200" height="125" loading="lazy" /></div>
+              <div class="facility-thumb-media"><img src="/assets/img/ilustrasi-painting-coating.webp" alt="Ilustrasi AI Painting dan Coating" width="200" height="125" loading="lazy" decoding="async" /></div>
               <span>07. Painting</span>
             </button>
             <button type="button" class="facility-thumb-btn" data-facility-thumb="section_assembling" aria-pressed="false">
-              <div class="facility-thumb-media"><img src="/assets/img/ilustrasi-assembling.webp" alt="Ilustrasi AI Assembling" width="200" height="125" loading="lazy" /></div>
+              <div class="facility-thumb-media"><img src="/assets/img/ilustrasi-assembling.webp" alt="Ilustrasi AI Assembling" width="200" height="125" loading="lazy" decoding="async" /></div>
               <span>08. Assembling</span>
             </button>
             <button type="button" class="facility-thumb-btn" data-facility-thumb="section_qualitycontrol" aria-pressed="false">
-              <div class="facility-thumb-media"><img src="/assets/img/ilustrasi-quality-control.webp" alt="Ilustrasi AI Quality Control" width="200" height="125" loading="lazy" /></div>
+              <div class="facility-thumb-media"><img src="/assets/img/ilustrasi-quality-control.webp" alt="Ilustrasi AI Quality Control" width="200" height="125" loading="lazy" decoding="async" /></div>
               <span>09. Quality Control</span>
             </button>
             <button type="button" class="facility-thumb-btn" data-facility-thumb="section_installationonsite" aria-pressed="false">
-              <div class="facility-thumb-media"><img src="/assets/img/ilustrasi-installation-onsite.webp" alt="Ilustrasi AI Installation Onsite" width="200" height="125" loading="lazy" /></div>
+              <div class="facility-thumb-media"><img src="/assets/img/ilustrasi-installation-onsite.webp" alt="Ilustrasi AI Installation Onsite" width="200" height="125" loading="lazy" decoding="async" /></div>
               <span>10. Installation</span>
             </button>
           </div>
@@ -91,7 +94,7 @@
         <div id="facility-accordion" class="facility-accordion-panel">
           <div class="facility-accordion-head">
             <h2>Alur 10 Tahap Fabrikasi</h2>
-            <p>Semua jangkar lama (#section_lasercutting, dkk.) tetap aktif dan langsung membuka tahap tujuan.</p>
+            <p>Pilih tahap pengerjaan di bawah ini untuk melihat rincian proses dan contoh hasil produksi.</p>
           </div>
 
           <article class="facility-acc-item" id="section_designengineering">

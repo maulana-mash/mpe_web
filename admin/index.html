@@ -12,7 +12,7 @@
   <main class="container">
     <section class="not-found-box" id="admin-login-box">
       <h1>Panel Admin Internal MPE</h1>
-      <p class="text-body-muted">Akses terbatas hanya untuk pengelola berwenang. Semua permintaan diverifikasi di server (default-deny).</p>
+      <p class="text-body-muted">Akses terbatas hanya untuk pengelola berwenang. Seluruh kontrol internal dimuat setelah verifikasi sesi di server (default-deny).</p>
       <form id="admin-login-form" class="gap-top-sm">
         <div class="field stack-sm">
           <label for="adm-user">Username</label>
@@ -27,35 +27,8 @@
       </form>
     </section>
 
-    <section class="panel is-hidden gap-top-md" id="admin-dashboard-box">
-      <div class="panel-head-row">
-        <h2>Pengaturan Versi Tarif & Profit</h2>
-        <button type="button" id="adm-logout-btn" class="btn btn-ghost btn-sm">Keluar</button>
-      </div>
-      <div id="adm-rules-summary" class="breakdown-list stack-md"></div>
-      <form id="adm-tariff-form" class="form-grid">
-        <div class="field">
-          <label for="adm-profit-mode">Definisi Profit</label>
-          <select id="adm-profit-mode">
-            <option value="margin">Target Gross Margin: C / (1 - m)</option>
-            <option value="markup">Markup terhadap Biaya: C * (1 + u)</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="adm-profit-rate">Persentase (desimal, mis. 0.20 untuk 20%)</label>
-          <input id="adm-profit-rate" type="number" min="0" max="0.95" step="0.01" value="0.20" />
-        </div>
-        <div class="field">
-          <label for="adm-note">Catatan Revisi Versi</label>
-          <input id="adm-note" type="text" placeholder="Contoh: Penyesuaian tarif Q1" />
-        </div>
-        <div class="field">
-          <label>&nbsp;</label>
-          <button type="submit" class="btn btn-hero-primary">Simpan Versi Tarif Baru</button>
-        </div>
-      </form>
-      <div id="adm-save-status" class="gap-top-xs" aria-live="polite"></div>
-    </section>
+    <!-- Wadah kosong sebelum otorisasi server: tidak ada kontrol tarif/profit di HTML publik (P05) -->
+    <section class="panel is-hidden gap-top-md" id="admin-dashboard-mount" aria-live="polite"></section>
   </main>
   <script type="module" src="/src/pages/admin.js"></script>
 </body>

@@ -7,7 +7,8 @@
     "dev": "vite --port 5173",
     "build": "vite build",
     "preview": "vite preview --port 4173",
-    "test": "node --test tests/pricing-shipping.test.js tests/f1-foundation.test.js tests/f2-pages.test.js tests/f3-configurator.test.js tests/f4-pricing-security.test.js tests/f5-shipping.test.js tests/f6-quote-shopee.test.js tests/f7-all-products-seo.test.js tests/f8-release-audit.test.js",
+    "optimize:images": "node scripts/optimize-facility-images.mjs",
+    "test": "node --test tests/pricing-shipping.test.js tests/f1-foundation.test.js tests/f2-pages.test.js tests/f3-configurator.test.js tests/f4-pricing-security.test.js tests/f5-shipping.test.js tests/f6-quote-shopee.test.js tests/f7-all-products-seo.test.js tests/f8-release-audit.test.js tests/r1a-quote-draft.test.js tests/r1b-shipping.test.js tests/r1c-payment.test.js tests/r1d-blade-thickness.test.js tests/r2-models-variants.test.js tests/r3-pages-assets.test.js tests/r4-backend-admin.test.js",
     "audit:release": "node scripts/release-audit.mjs"
   },
   "devDependencies": {

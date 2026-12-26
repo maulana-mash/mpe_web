@@ -2,9 +2,9 @@
 declare(strict_types=1);
 
 /**
- * Mesin Harga Resmi Server-Side CV. Mentari Pagi Engineering (PHP >= 8.1).
- * Sumber kebenaran harga, pemisahan berat beli vs fisik, markup vs margin (T08),
- * proyeksi majemuk A = P(1+r/n)^(n*b/12), dan jadwal termin amortisasi saldo menurun.
+ * Mesin Harga Resmi Server-Side CV. Mentari Pagi Engineering (PHP >= 8.1: F4 + Paket R4).
+ * Diselaraskan penuh dengan R1c (DP 100% = 0 bunga/cicilan, validasi ketat, rekonsiliasi rupiah),
+ * R1d (tebal bilah Blade tunggal tanpa lantai diam-diam 4 mm), dan R2 (ketebalan per produk & mildSteel powder coat).
  */
 final class MpePricingEngine
 {
@@ -12,12 +12,18 @@ final class MpePricingEngine
     private const MATERIAL_FINISH_PAIRS = [
         'ss304' => ['hairline', 'mirror-chrome', 'satin'],
         'ss201' => ['hairline', 'mirror-chrome', 'satin'],
-        'mildSteel' => ['powder-coat-blue', 'powder-coat-charcoal', 'satin'],
+        'mildSteel' => ['powder-coat-blue', 'powder-coat-charcoal'],
         'skd11' => ['machined-gunmetal', 'mirror-chrome', 'hairline'],
     ];
 
-    /** @var list<float> */
-    private const ALLOWED_THICKNESS = [1.0, 1.2, 1.5, 2.0, 3.0, 4.0, 6.0];
+    /** @var array<string, list<float>> */
+    private const PRODUCT_ALLOWED_THICKNESS = [
+        'bain-marie' => [1.0, 1.2, 1.5, 2.0],
+        'bak-urai-tembakau' => [1.5, 2.0, 3.0],
+        'custom-machine' => [1.5, 2.0, 3.0, 4.0],
+        'drinking-outlet' => [1.2, 1.5, 2.0],
+        'ducting' => [1.0, 1.2, 1.5, 2.0],
+    ];
 
     public static function applyProfit(float $cost, string $mode, float $rate): float
     {
@@ -36,10 +42,6 @@ final class MpePricingEngine
         throw new InvalidArgumentException('Mode profit tidak valid (harus markup atau margin).');
     }
 
-    /**
-     * Proyeksi majemuk opsional: A = P * (1 + r/n)^(n * b/12).
-     * r = desimal per tahun, n = frekuensi penggandaan/tahun (> 0), b = durasi bulan (>= 0).
-     */
     public static function calculateEscalation(int $principalIdr, float $annualRateDecimal, int $months, int $compoundsPerYear = 12): array
     {
         if ($principalIdr < 0 || $annualRateDecimal < 0 || $months < 0 || $compoundsPerYear <= 0) {
@@ -67,30 +69,27 @@ final class MpePricingEngine
         ];
     }
 
-    /**
-     * Jadwal termin amortisasi saldo menurun (bukan bunga majemuk penuh dibagi rata!).
-     * Selisih pembulatan rupiah direkonsiliasi tepat pada angsuran terakhir agar total pokok = sisa pokok.
-     */
     public static function calculateReducingBalanceTermin(int $principalIdr, float $dpPercent, float $annualRateDecimal, int $months): array
     {
         if ($principalIdr < 0 || $dpPercent < 0 || $dpPercent > 100 || $annualRateDecimal < 0 || $months < 1) {
             throw new InvalidArgumentException('Parameter simulasi termin tidak valid.');
         }
 
-        $dpIdr = (int) round($principalIdr * ($dpPercent / 100.0));
+        $dpIdr = ($dpPercent >= 100.0) ? $principalIdr : (int) round($principalIdr * ($dpPercent / 100.0));
         $financedPrincipal = max(0, $principalIdr - $dpIdr);
 
         if ($financedPrincipal === 0) {
             return [
                 'principalIdr' => $principalIdr,
                 'dpPercent' => $dpPercent,
-                'dpIdr' => $dpIdr,
+                'dpIdr' => $principalIdr,
                 'financedPrincipalIdr' => 0,
                 'months' => $months,
                 'annualRateDecimal' => $annualRateDecimal,
                 'monthlyPaymentIdr' => 0,
+                'lastMonthPaymentIdr' => 0,
                 'totalInterestIdr' => 0,
-                'totalPayableIdr' => $dpIdr,
+                'totalPayableIdr' => $principalIdr,
                 'schedule' => [],
             ];
         }
@@ -157,15 +156,11 @@ final class MpePricingEngine
         ];
     }
 
-    /**
-     * Hitung estimasi harga publik tervalidasi. Mengembalikan HANYA field publik (nol biaya pokok/margin!).
-     */
     public static function calculatePublicQuote(array $input, array $rules, ?int $nowTimestamp = null): array
     {
         $productId = (string) ($input['productId'] ?? '');
         $materialId = (string) ($input['materialId'] ?? '');
         $finishId = (string) ($input['finishId'] ?? '');
-        $thicknessMm = (float) ($input['thicknessMm'] ?? 0);
         $lengthMm = (float) ($input['lengthMm'] ?? 0);
         $widthMm = (float) ($input['widthMm'] ?? 0);
         $heightMm = (float) ($input['heightMm'] ?? 0);
@@ -176,6 +171,8 @@ final class MpePricingEngine
         }
         $prod = $rules['products'][$productId];
         $lim = $prod['limits'];
+        $isBlade = ($prod['geometry'] === 'blade-plate');
+        $thicknessMm = $isBlade ? $heightMm : (float) ($input['thicknessMm'] ?? 0);
 
         if ($lengthMm < $lim['length'][0] || $lengthMm > $lim['length'][1] ||
             $widthMm < $lim['width'][0] || $widthMm > $lim['width'][1] ||
@@ -191,8 +188,11 @@ final class MpePricingEngine
             return ['ok' => false, 'code' => 'INVALID_QTY', 'error' => 'Jumlah unit harus antara 1 sampai 500.'];
         }
 
-        if (!in_array($thicknessMm, self::ALLOWED_THICKNESS, true)) {
-            return ['ok' => false, 'code' => 'INVALID_THICKNESS', 'error' => 'Ketebalan pelat tidak valid.'];
+        if (!$isBlade) {
+            $allowedThicks = self::PRODUCT_ALLOWED_THICKNESS[$productId] ?? [1.0, 1.2, 1.5, 2.0];
+            if (!in_array($thicknessMm, $allowedThicks, true)) {
+                return ['ok' => false, 'code' => 'INVALID_THICKNESS', 'error' => 'Ketebalan pelat tidak disetujui untuk produk ini.'];
+            }
         }
         if (!isset($rules['materials'][$materialId])) {
             return ['ok' => false, 'code' => 'INVALID_MATERIAL', 'error' => 'Material tidak dikenal.'];
@@ -202,7 +202,26 @@ final class MpePricingEngine
             return ['ok' => false, 'code' => 'INVALID_FINISH_COMBO', 'error' => 'Kombinasi material dan finishing tidak disetujui.'];
         }
 
-        // Cek status usia kurs USD/IDR
+        // Validasi ketat parameter pembayaran bila mode bukan 'current' (P02)
+        $payMode = (string) ($input['paymentMode'] ?? 'current');
+        if (!in_array($payMode, ['current', 'escalation', 'termin'], true)) {
+            return ['ok' => false, 'code' => 'INVALID_PAYMENT_MODE', 'error' => 'Skema pembayaran tidak dikenal.'];
+        }
+        if ($payMode !== 'current') {
+            $ratePct = $input['annualRatePercent'] ?? null;
+            $monthsRaw = $input['months'] ?? null;
+            $dpPct = $input['dpPercent'] ?? 30;
+            if (!is_numeric($ratePct) || (float) $ratePct < 0 || (float) $ratePct > 40) {
+                return ['ok' => false, 'code' => 'INVALID_PAYMENT_RATE', 'error' => 'Tingkat tahunan harus antara 0% sampai 40%.'];
+            }
+            if (!is_numeric($monthsRaw) || (int) $monthsRaw != $monthsRaw || (int) $monthsRaw < 1 || (int) $monthsRaw > 36) {
+                return ['ok' => false, 'code' => 'INVALID_PAYMENT_MONTHS', 'error' => 'Durasi bulan harus bilangan bulat 1 sampai 36.'];
+            }
+            if ($payMode === 'termin' && (!is_numeric($dpPct) || (float) $dpPct < 10 || (float) $dpPct > 100)) {
+                return ['ok' => false, 'code' => 'INVALID_PAYMENT_DP', 'error' => 'DP harus antara 10% sampai 100%.'];
+            }
+        }
+
         $now = $nowTimestamp ?? time();
         $fx = $rules['fxPolicy'];
         $cachedTs = strtotime((string) ($fx['cachedAtUtc'] ?? '')) ?: 0;
@@ -210,7 +229,6 @@ final class MpePricingEngine
         $isFxStale = $ageHours > (float) ($fx['maxCacheAgeHours'] ?? 24);
         $usdToIdr = (float) ($fx['cachedUsdIdr'] ?? $fx['fallbackUsdIdr'] ?? 16000);
 
-        // Pisahkan berat fisik barang jadi (untuk kirim) dari berat bahan beli (dengan susut potong)
         $mat = $rules['materials'][$materialId];
         $L = $lengthMm / 1000.0;
         $W = $widthMm / 1000.0;
@@ -225,12 +243,9 @@ final class MpePricingEngine
             $H,
             $t,
             (float) $mat['density'],
-            $scrap,
-            $thicknessMm,
-            $heightMm
+            $scrap
         );
 
-        // Biaya internal privat (TIDAK PERNAH dikembalikan ke respons pelanggan!)
         $materialCostUsd = $purchasedMassKg * (float) $mat['usdPerKgCost'];
         $fabCostUsd = $surfaceM2 * (float) $mat['fabUsdPerM2Cost'];
         $finCostUsd = $surfaceM2 * (float) ($rules['finishesUsdPerM2Cost'][$finishId] ?? 0.0);
@@ -239,10 +254,8 @@ final class MpePricingEngine
         $directUnitCostUsd = $materialCostUsd + $fabCostUsd + $finCostUsd + $setupPerUnitUsd + $hardwareCostUsd;
         $fullUnitCostUsd = $directUnitCostUsd * (1.0 + (float) ($rules['overheadRate'] ?? 0.08));
 
-        // Terapkan kebijakan profit tunggal (markup ATAU margin, tidak ganda)
         $unitSellUsdBeforeDisc = self::applyProfit($fullUnitCostUsd, (string) $rules['profitMode'], (float) $rules['profitRate']);
 
-        // Terapkan diskon borongan resmi
         $discRate = 0.0;
         foreach ((array) ($rules['volumeDiscounts'] ?? []) as $tier) {
             if ($qtyInt >= $tier['minQty'] && $qtyInt <= $tier['maxQty']) {
@@ -254,23 +267,21 @@ final class MpePricingEngine
         $unitSellIdr = (int) round($unitSellUsdBeforeDisc * (1.0 - $discRate) * $usdToIdr);
         $subtotalIdr = $unitSellIdr * $qtyInt;
 
-        // Opsi pembayaran (hanya salah satu: current, escalation, atau termin: tidak digabung otomatis)
-        $payMode = (string) ($input['paymentMode'] ?? 'current');
         $paymentResult = ['mode' => 'current', 'finalGoodsIdr' => $subtotalIdr];
         if ($payMode === 'escalation') {
             $esc = self::calculateEscalation(
                 $subtotalIdr,
-                max(0.0, min(0.40, ((float) ($input['annualRatePercent'] ?? 0)) / 100.0)),
-                max(0, min(36, (int) ($input['months'] ?? 0))),
+                ((float) $input['annualRatePercent']) / 100.0,
+                (int) $input['months'],
                 12
             );
             $paymentResult = array_merge(['mode' => 'escalation'], $esc, ['finalGoodsIdr' => $esc['projectedTotalIdr']]);
         } elseif ($payMode === 'termin') {
             $term = self::calculateReducingBalanceTermin(
                 $subtotalIdr,
-                max(0.0, min(100.0, (float) ($input['dpPercent'] ?? 30))),
-                max(0.0, min(0.40, ((float) ($input['annualRatePercent'] ?? 0)) / 100.0)),
-                max(1, min(36, (int) ($input['months'] ?? 6)))
+                (float) $input['dpPercent'],
+                ((float) $input['annualRatePercent']) / 100.0,
+                (int) $input['months']
             );
             $paymentResult = array_merge(['mode' => 'termin'], $term, ['finalGoodsIdr' => $term['totalPayableIdr']]);
         }
@@ -312,7 +323,7 @@ final class MpePricingEngine
         ];
     }
 
-    /** @return array{0: float, 1: float, 2: float} [surfaceM2, physicalUnitMassKg, purchasedUnitMassKg] */
+    /** @return array{0: float, 1: float, 2: float} */
     private static function computeWeights(
         string $geometry,
         float $L,
@@ -320,14 +331,12 @@ final class MpePricingEngine
         float $H,
         float $t,
         float $density,
-        float $scrap,
-        float $thicknessMm,
-        float $heightMm
+        float $scrap
     ): array {
         if ($geometry === 'blade-plate') {
-            $effT = max($thicknessMm, $heightMm) / 1000.0;
+            // M03: Tebal akhir bilah = H secara langsung tanpa lantai diam-diam 4 mm
             $surface = $L * $W * 2.0;
-            $phys = max(0.15, $L * $W * $effT * $density);
+            $phys = max(0.05, $L * $W * $H * $density);
             $purch = $phys * $scrap;
             return [$surface, $phys, $purch];
         }

@@ -6,20 +6,22 @@ const FACILITY_ITEMS = [
     code: '01',
     name: 'Design Engineering',
     stage: 'Rekayasa',
-    desc: 'Pemodelan CAD 2D/3D, perhitungan toleransi pelat, serta nesting potong sebelum masuk lini produksi.',
+    desc: 'Pemodelan CAD 2D/3D, perhitungan toleransi pelat, serta nesting pemotongan sebelum masuk lini produksi.',
     example: 'Contoh hasil: Gambar kerja Bain Marie, Bak Urai, dan layout ducting.',
-    imageSlot: '/assets/img/ilustrasi-design-engineering.webp',
-    aiLabel: 'Ilustrasi konsep dengan AI mengikuti alur kerja video profil MPE, bukan foto aset asli pabrik.',
+    webpSlot: '/assets/img/ilustrasi-design-engineering.webp',
+    fallbackSlot: '/assets/img/ilustrasi-design-engineering.webp',
+    aiLabel: 'Ilustrasi AI proses Design Engineering (bukan foto aset mesin pabrik MPE).',
   },
   {
     anchor: 'section_lasercutting',
     code: '02',
     name: 'Laser Cutting',
     stage: 'Pemotongan',
-    desc: 'Pemotongan pelat stainless steel dan mild steel presisi tinggi mengikuti gambar CAD dengan tepi potong bersih siap tekuk.',
+    desc: 'Pemotongan pelat stainless steel dan mild steel presisi tinggi mengikuti gambar CAD dengan tepi bersih siap tekuk.',
     example: 'Contoh hasil: Bukaan GN pan Bain Marie, profil pisau blade, dan pelat flange ducting.',
-    imageSlot: '/assets/img/ilustrasi-laser-cutting.png',
-    aiLabel: 'Ilustrasi proses dengan AI (05-Ilustrasi-AI-Laser), bukan foto aset mesin pabrik MPE.',
+    webpSlot: '/assets/img/ilustrasi-laser-cutting.webp',
+    fallbackSlot: '/assets/img/ilustrasi-laser-cutting.png',
+    aiLabel: 'Ilustrasi AI proses Laser Cutting (bukan foto aset mesin pabrik MPE).',
   },
   {
     anchor: 'section_punchingnibbling',
@@ -28,8 +30,9 @@ const FACILITY_ITEMS = [
     stage: 'Pemotongan',
     desc: 'Pelubangan pola ventilasi, dudukan baut, dan kontur panel berulang secara cepat serta seragam.',
     example: 'Contoh hasil: Lubang mounting blade dan kisi ventilasi kabinet mesin custom.',
-    imageSlot: '/assets/img/ilustrasi-punching-nibbling.webp',
-    aiLabel: 'Ilustrasi konsep dengan AI mengikuti alur kerja video profil MPE, bukan foto aset asli pabrik.',
+    webpSlot: '/assets/img/ilustrasi-punching-nibbling.webp',
+    fallbackSlot: '/assets/img/ilustrasi-punching-nibbling.webp',
+    aiLabel: 'Ilustrasi AI proses Punching dan Nibbling (bukan foto aset mesin pabrik MPE).',
   },
   {
     anchor: 'section_bending',
@@ -38,18 +41,20 @@ const FACILITY_ITEMS = [
     stage: 'Pembentukan',
     desc: 'Penekukan pelat bersudut presisi menggunakan press brake untuk membentuk bodi, bibir lipatan, dan flange penguat.',
     example: 'Contoh hasil: Bodi Bain Marie, dinding Bak Urai Tembakau, dan saluran ducting.',
-    imageSlot: '/assets/img/ilustrasi-bending.png',
-    aiLabel: 'Ilustrasi proses dengan AI (06-Ilustrasi-AI-Tekuk-Pelat), bukan foto aset mesin pabrik MPE.',
+    webpSlot: '/assets/img/ilustrasi-bending.webp',
+    fallbackSlot: '/assets/img/ilustrasi-bending.png',
+    aiLabel: 'Ilustrasi AI proses Bending tekuk pelat (bukan foto aset mesin pabrik MPE).',
   },
   {
     anchor: 'section_welding',
     code: '05',
     name: 'Welding',
     stage: 'Penyambungan',
-    desc: 'Pengelasan TIG/Argon food grade untuk sambungan rapat kedap air dan MIG struktural untuk rangka mesin industri.',
-    example: 'Contoh hasil: Sambungan basin Drinking Outlet, tangki penghangat Bain Marie, dan rangka mesin.',
-    imageSlot: '/assets/img/ilustrasi-welding-tig.png',
-    aiLabel: 'Ilustrasi proses dengan AI (07-Ilustrasi-AI-Las-TIG), bukan foto aset mesin pabrik MPE.',
+    desc: 'Pengelasan TIG/Argon food grade untuk sambungan rapat kedap air dan MIG struktural rangka mesin industri.',
+    example: 'Contoh hasil: Sambungan basin Drinking Outlet, tangki Bain Marie, dan rangka mesin.',
+    webpSlot: '/assets/img/ilustrasi-welding-tig.webp',
+    fallbackSlot: '/assets/img/ilustrasi-welding-tig.png',
+    aiLabel: 'Ilustrasi AI proses Welding TIG Argon (bukan foto aset mesin pabrik MPE).',
   },
   {
     anchor: 'section_finishingpolish',
@@ -58,8 +63,9 @@ const FACILITY_ITEMS = [
     stage: 'Permukaan',
     desc: 'Penggerindaan sambungan las hingga rata serta pemolesan Hairline (#4), Satin Matte, atau Mirror Chrome (#8).',
     example: 'Contoh hasil: Permukaan higienis Bain Marie dan Drinking Outlet bebas sudut tajam.',
-    imageSlot: '/assets/img/ilustrasi-finishing-polish.webp',
-    aiLabel: 'Ilustrasi konsep dengan AI mengikuti alur kerja video profil MPE, bukan foto aset asli pabrik.',
+    webpSlot: '/assets/img/ilustrasi-finishing-polish.webp',
+    fallbackSlot: '/assets/img/ilustrasi-finishing-polish.webp',
+    aiLabel: 'Ilustrasi AI proses Finishing dan Polish (bukan foto aset mesin pabrik MPE).',
   },
   {
     anchor: 'section_painting',
@@ -68,8 +74,9 @@ const FACILITY_ITEMS = [
     stage: 'Permukaan',
     desc: 'Pengecatan industri dan pelapisan powder coating oven warna biru baja atau charcoal untuk ketahanan korosi rangka mild steel.',
     example: 'Contoh hasil: Rangka Custom Machine dan saluran exhaust mild steel.',
-    imageSlot: '/assets/img/ilustrasi-painting-coating.webp',
-    aiLabel: 'Ilustrasi konsep dengan AI mengikuti alur kerja video profil MPE, bukan foto aset asli pabrik.',
+    webpSlot: '/assets/img/ilustrasi-painting-coating.webp',
+    fallbackSlot: '/assets/img/ilustrasi-painting-coating.webp',
+    aiLabel: 'Ilustrasi AI proses Painting dan Coating (bukan foto aset mesin pabrik MPE).',
   },
   {
     anchor: 'section_assembling',
@@ -77,19 +84,21 @@ const FACILITY_ITEMS = [
     name: 'Assembling',
     stage: 'Perakitan',
     desc: 'Perakitan menyeluruh komponen mekanik, elemen pemanas, keran push-tap, roda kastor, motor, dan panel kontrol.',
-    example: 'Contoh hasil: Integrasi kran Drinking Outlet dan panel E-Stop mesin produksi.',
-    imageSlot: '/assets/img/ilustrasi-assembling.webp',
-    aiLabel: 'Ilustrasi konsep dengan AI mengikuti alur kerja video profil MPE, bukan foto aset asli pabrik.',
+    example: 'Contoh hasil: Perakitan kran Drinking Outlet dan panel E-Stop mesin produksi.',
+    webpSlot: '/assets/img/ilustrasi-assembling.webp',
+    fallbackSlot: '/assets/img/ilustrasi-assembling.webp',
+    aiLabel: 'Ilustrasi AI proses Assembling perakitan (bukan foto aset mesin pabrik MPE).',
   },
   {
     anchor: 'section_qualitycontrol',
     code: '09',
     name: 'Quality Control',
     stage: 'Inspeksi',
-    desc: 'Pemeriksaan kesesuaian dimensi aktual (mm), kelurusan rangka, uji kebocoran/kelistrikan, serta kesiapan packing palet.',
+    desc: 'Pemeriksaan kesesuaian dimensi aktual (mm), kelurusan rangka, uji kebocoran/kelistrikan, serta kesiapan packing.',
     example: 'Contoh hasil: Verifikasi dimensi sebelum pengiriman dari Waru, Sidoarjo.',
-    imageSlot: '/assets/img/ilustrasi-quality-control.webp',
-    aiLabel: 'Ilustrasi konsep dengan AI mengikuti alur kerja video profil MPE, bukan foto aset asli pabrik.',
+    webpSlot: '/assets/img/ilustrasi-quality-control.webp',
+    fallbackSlot: '/assets/img/ilustrasi-quality-control.webp',
+    aiLabel: 'Ilustrasi AI proses Quality Control (bukan foto aset mesin pabrik MPE).',
   },
   {
     anchor: 'section_installationonsite',
@@ -98,49 +107,22 @@ const FACILITY_ITEMS = [
     stage: 'Serah Terima',
     desc: 'Pengiriman armada atau kargo proyek beserta pemasangan dan uji jalan langsung di lokasi pabrik atau dapur klien.',
     example: 'Contoh hasil: Instalasi jalur ducting dapur hotel dan serah terima mesin pabrik.',
-    imageSlot: '/assets/img/ilustrasi-installation-onsite.webp',
-    aiLabel: 'Ilustrasi konsep dengan AI mengikuti alur kerja video profil MPE, bukan foto aset asli pabrik.',
+    webpSlot: '/assets/img/ilustrasi-installation-onsite.webp',
+    fallbackSlot: '/assets/img/ilustrasi-installation-onsite.webp',
+    aiLabel: 'Ilustrasi AI proses Installation Onsite (bukan foto aset mesin pabrik MPE).',
   },
 ];
 
 let activeAnchor = 'section_lasercutting';
 
-function wrapSvgLines(text, maxChars = 48) {
-  const words = String(text || '').split(/\s+/).filter(Boolean);
-  const lines = [];
-  let current = '';
-  for (const word of words) {
-    const candidate = current ? `${current} ${word}` : word;
-    if (candidate.length > maxChars && current) {
-      lines.push(current);
-      current = word;
-    } else {
-      current = candidate;
-    }
-  }
-  if (current) lines.push(current);
-  return lines;
-}
-
-function renderFallbackDiagram(item) {
-  const exampleLines = wrapSvgLines(item.example, 48).slice(0, 2);
-  const exampleSvg = exampleLines
-    .map(
-      (line, idx) =>
-        `<tspan x="96" dy="${idx === 0 ? 0 : 20}">${line}</tspan>`,
-    )
-    .join('');
-  const noteY = exampleLines.length > 1 ? 286 : 268;
+function renderFallbackSvg(item) {
   return `
-    <svg viewBox="0 0 640 400" role="img" aria-label="Diagram proses ${item.name}">
+    <svg viewBox="0 0 640 400" role="img" aria-label="Ilustrasi skematik proses ${item.name}">
       <rect width="640" height="400" fill="#eaeff3" />
-      <rect x="44" y="44" width="552" height="312" rx="10" fill="#ffffff" stroke="#c5d2de" stroke-width="2" />
-      <text x="72" y="96" fill="#c24813" font-family="IBM Plex Mono, monospace" font-size="16" font-weight="700">TAHAP ${item.code} · ${item.stage.toUpperCase()}</text>
-      <text x="72" y="142" fill="#0f394c" font-family="Plus Jakarta Sans, sans-serif" font-size="30" font-weight="800">${item.name}</text>
-      <line x1="72" y1="168" x2="568" y2="168" stroke="#d5dde5" stroke-width="1.5" />
-      <rect x="72" y="198" width="496" height="114" rx="8" fill="#eef3f7" stroke="#0f394c" stroke-dasharray="5 4" />
-      <text x="96" y="236" fill="#131c24" font-family="IBM Plex Mono, monospace" font-size="13.5">${exampleSvg}</text>
-      <text x="96" y="${noteY}" fill="#4b5a68" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5">Dokumentasi foto asli bengkel menunggu penyalinan aset terverifikasi.</text>
+      <rect x="40" y="40" width="560" height="320" rx="10" fill="#ffffff" stroke="#c5d2de" stroke-width="2" />
+      <text x="68" y="96" fill="#c24813" font-family="IBM Plex Mono, monospace" font-size="15" font-weight="700">TAHAP ${item.code} · ${item.stage.toUpperCase()}</text>
+      <text x="68" y="142" fill="#0f394c" font-family="Plus Jakarta Sans, sans-serif" font-size="28" font-weight="800">${item.name}</text>
+      <text x="68" y="210" fill="#4b5a68" font-family="Plus Jakarta Sans, sans-serif" font-size="14">Memuat ilustrasi proses... Jika gambar belum tampil, baca rincian tahap di bawah.</text>
     </svg>
   `;
 }
@@ -159,12 +141,12 @@ function setActiveFacility(anchor, { scrollIntoView = false } = {}) {
   if (aiEl) aiEl.textContent = item.aiLabel;
 
   if (frame) {
-    frame.innerHTML = renderFallbackDiagram(item);
-    if (item.imageSlot) {
+    frame.innerHTML = renderFallbackSvg(item);
+    const tryLoad = (src, fallbackSrc) => {
       const img = new Image();
       img.alt = `Ilustrasi AI proses ${item.name}`;
-      img.width = 640;
-      img.height = 400;
+      img.width = 1120;
+      img.height = 700;
       img.decoding = 'async';
       img.onload = () => {
         if (activeAnchor === item.anchor) {
@@ -172,8 +154,14 @@ function setActiveFacility(anchor, { scrollIntoView = false } = {}) {
           frame.appendChild(img);
         }
       };
-      img.src = item.imageSlot;
-    }
+      img.onerror = () => {
+        if (fallbackSrc && fallbackSrc !== src) {
+          tryLoad(fallbackSrc, null);
+        }
+      };
+      img.src = src;
+    };
+    tryLoad(item.webpSlot, item.fallbackSlot);
   }
 
   document.querySelectorAll('.facility-acc-item').forEach((row) => {

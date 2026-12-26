@@ -52,8 +52,11 @@ function renderCatalog() {
           </h2>
           <p class="studio-card__meta">${p.shortDesc}</p>
           <footer class="studio-card__footer">
-            <span class="studio-card__spec">${mat.shortName} · ${formatMm(p.limits.length.min)}–${formatMm(p.limits.length.max)} mm</span>
-            <a class="studio-card__action" href="${buildConfiguratorUrl(p.id)}">Atur ukuran</a>
+            <span class="studio-card__spec">${mat.shortName} · Custom ${formatMm(p.limits.length.min)}–${formatMm(p.limits.length.max)} mm</span>
+            <span class="cta-row">
+              <a class="studio-card__action" href="/products/${p.slug}/">Lihat detail</a>
+              <a class="studio-card__action" href="${buildConfiguratorUrl(p.id)}">Atur ukuran</a>
+            </span>
           </footer>
         </article>
       `;

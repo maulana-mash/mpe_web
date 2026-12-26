@@ -38,7 +38,20 @@ test('F7: Seluruh 6 produk lolos buildValidatedSpec & merender Blueprint 2D kons
     assert.match(svg, /<svg\b/, `${p.id} harus menghasilkan SVG valid`);
 
     if (p.id === 'custom-machine') {
-      assert.equal(res.spec.components.requiresEngineeringConsultation, true);
+      assert.equal(res.spec.components.requiresEngineeringConsultation, false);
+      assert.ok(res.spec.components.scopeWarning && res.spec.components.scopeWarning.length > 0, 'feeding-frame harus menyertakan scopeWarning');
+      const consultRes = buildValidatedSpec({
+        productId: p.id,
+        variantId: 'reject-cigarette',
+        materialId: p.defaultMaterial,
+        finishId: p.defaultFinish,
+        thicknessMm: p.defaultThickness,
+        lengthMm: String(p.defaults.length),
+        widthMm: String(p.defaults.width),
+        heightMm: String(p.defaults.height),
+        qty: String(p.defaults.qty),
+      });
+      assert.equal(consultRes.spec.components.requiresEngineeringConsultation, true);
     }
   }
 });

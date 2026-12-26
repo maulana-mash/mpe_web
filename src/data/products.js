@@ -1,4 +1,4 @@
-// Data katalog 6 produk nyata, material, finishing PBR, dan 10 fasilitas workshop
+// Data katalog 6 produk nyata, varian, batas ketebalan per produk, material, finishing PBR, dan 10 fasilitas workshop
 // CV. Mentari Pagi Engineering, Medaeng, Waru, Sidoarjo (Est. 4 September 1995)
 
 export const COMPANY_INFO = {
@@ -58,7 +58,6 @@ export const MATERIALS = {
   },
 };
 
-// Opsi finishing permukaan PBR (memengaruhi kilau 3D & biaya proses polishing/coating per m²)
 export const FINISHES = {
   hairline: {
     id: 'hairline',
@@ -173,8 +172,6 @@ export const BORONGAN_TIERS = [
   { minQty: 11, maxQty: Infinity, discount: 0.14, label: 'Borongan Pabrik (≥ 11 unit, -14%)' },
 ];
 
-// Konfigurasi tautan toko Shopee Grosir resmi MPE.
-// Isi `VITE_SHOPEE_STORE_URL` di file .env setelah URL toko Shopee resmi disiapkan.
 export const SHOPEE_CONFIG = {
   storeUrl: import.meta.env?.VITE_SHOPEE_STORE_URL || '',
   roleLabel: 'Jalur Penjualan Grosir (Ukuran Standar)',
@@ -188,11 +185,17 @@ export const PRODUCTS = [
     category: 'Kitchen & Food Equipment',
     shortDesc: 'Meja penghangat makanan stainless steel food grade dengan kompartemen GN pan terukur untuk restoran, katering, dan hotel.',
     geometry: 'open-box',
+    defaultVariant: 'counter-glass',
+    variants: [
+      { id: 'counter-glass', label: 'Counter Kabinet + Kaca Sneeze Guard & Rel Nampan', consultationOnly: false },
+      { id: 'table-open', label: 'Meja Terbuka Kaki Tubular + Rak Bawah', consultationOnly: false },
+    ],
     defaultMaterial: 'ss304',
     allowedMaterials: ['ss304', 'ss201'],
     defaultFinish: 'hairline',
     allowedFinishes: ['hairline', 'mirror-chrome', 'satin'],
     defaultThickness: 1.2,
+    allowedThicknesses: [1.0, 1.2, 1.5, 2.0],
     defaults: { length: 1500, width: 700, height: 850, qty: 3 },
     limits: {
       length: { min: 600, max: 3000 },
@@ -219,11 +222,16 @@ export const PRODUCTS = [
     category: 'Agro & Tobacco Processing',
     shortDesc: 'Bak penampung dan pengurai bahan tembakau berkonstruksi pelat baja tahan karat dengan rangka penguat serta roda kastor industri.',
     geometry: 'trough-bin',
+    defaultVariant: 'hopper-caster',
+    variants: [
+      { id: 'hopper-caster', label: 'Bak Corong Miring + Rangka Hollow & Roda Kastor', consultationOnly: false },
+    ],
     defaultMaterial: 'ss304',
     allowedMaterials: ['ss304', 'ss201', 'mildSteel'],
     defaultFinish: 'hairline',
     allowedFinishes: ['hairline', 'satin', 'mirror-chrome', 'powder-coat-blue', 'powder-coat-charcoal'],
     defaultThickness: 2.0,
+    allowedThicknesses: [1.5, 2.0, 3.0],
     defaults: { length: 1800, width: 900, height: 900, qty: 4 },
     limits: {
       length: { min: 800, max: 3500 },
@@ -250,11 +258,18 @@ export const PRODUCTS = [
     category: 'Precision Spare Parts',
     shortDesc: 'Pisau potong industri custom presisi untuk mesin kemasan, tembakau, kertas, dan lini manufaktur dengan sisi bevel tergerinda.',
     geometry: 'blade-plate',
+    defaultVariant: 'straight',
+    variants: [
+      { id: 'straight', label: 'Bilah Potong Lurus (Bevel + Lubang Baut Linier)', consultationOnly: false },
+      { id: 'circular', label: 'Pisau Sirkular / Bergerigi (Konsultasi Gambar Kerja)', consultationOnly: true },
+      { id: 'slitter', label: 'Set Pisau Slitter / Rotary (Konsultasi Gambar Kerja)', consultationOnly: true },
+    ],
     defaultMaterial: 'skd11',
     allowedMaterials: ['skd11', 'ss304'],
     defaultFinish: 'machined-gunmetal',
     allowedFinishes: ['machined-gunmetal', 'mirror-chrome', 'hairline'],
-    defaultThickness: 4.0,
+    defaultThickness: 6.0,
+    allowedThicknesses: [2.0, 3.0, 4.0, 6.0],
     defaults: { length: 320, width: 85, height: 6, qty: 12 },
     limits: {
       length: { min: 50, max: 1200 },
@@ -279,13 +294,21 @@ export const PRODUCTS = [
     slug: 'custom-machine',
     name: 'Custom Machine & Line Unit',
     category: 'Industrial Automation',
-    shortDesc: 'Rancang bangun mesin produksi custom (feeding air & tepung, reject cigarette, rit bandrol) lengkap dengan rangka, hopper, dan panel.',
+    shortDesc: 'Rancang bangun mesin produksi custom (feeding air & tepung, reject cigarette, rit bandrol) sesuai ukuran luar dan spesifikasi proses pabrik.',
     geometry: 'machine-enclosure',
+    defaultVariant: 'feeding-frame',
+    variants: [
+      { id: 'feeding-frame', label: 'Estimasi Rangka Dasar Mesin Feeding (Tanpa Motor/PLC)', consultationOnly: false },
+      { id: 'reject-cigarette', label: 'Mesin Reject Cigarette (Konsultasi Teknik Wajib)', consultationOnly: true },
+      { id: 'rit-bandrol', label: 'Mesin Rit Bandrol (Konsultasi Teknik Wajib)', consultationOnly: true },
+      { id: 'other-machine', label: 'Mesin Industri Custom Lain (Konsultasi Teknik Wajib)', consultationOnly: true },
+    ],
     defaultMaterial: 'ss304',
     allowedMaterials: ['ss304', 'mildSteel'],
     defaultFinish: 'hairline',
     allowedFinishes: ['hairline', 'satin', 'powder-coat-blue', 'powder-coat-charcoal'],
     defaultThickness: 2.0,
+    allowedThicknesses: [1.5, 2.0, 3.0, 4.0],
     defaults: { length: 1600, width: 950, height: 1450, qty: 1 },
     limits: {
       length: { min: 700, max: 4000 },
@@ -310,13 +333,19 @@ export const PRODUCTS = [
     slug: 'drinking-outlet',
     name: 'Drinking Outlet Station',
     category: 'Commercial & Public Facility',
-    shortDesc: 'Unit stasiun air minum siap pakai berbahan stainless steel higienis dengan basin drainase dan kran push-tap untuk area publik & pabrik.',
+    shortDesc: 'Unit stasiun air minum siap pakai berbahan stainless steel higienis, tersedia tipe pipa manifold dinding maupun unit kabinet berdiri.',
     geometry: 'outlet-station',
+    defaultVariant: 'wall-manifold',
+    variants: [
+      { id: 'wall-manifold', label: 'Pipa Manifold Dinding + Mangkuk Kerucut (Tanpa Kabinet)', consultationOnly: false },
+      { id: 'standing-cabinet', label: 'Unit Berdiri Kabinet + Backsplash & Basin Drainase', consultationOnly: false },
+    ],
     defaultMaterial: 'ss304',
     allowedMaterials: ['ss304', 'ss201'],
     defaultFinish: 'mirror-chrome',
     allowedFinishes: ['mirror-chrome', 'hairline', 'satin'],
     defaultThickness: 1.5,
+    allowedThicknesses: [1.2, 1.5, 2.0],
     defaults: { length: 1200, width: 550, height: 1050, qty: 5 },
     limits: {
       length: { min: 500, max: 2500 },
@@ -341,13 +370,21 @@ export const PRODUCTS = [
     slug: 'ducting',
     name: 'Industrial Ducting System',
     category: 'HVAC & Exhaust Fabrication',
-    shortDesc: 'Saluran udara exhaust, elbow, dan reducer ducting presisi dengan sambungan flange baut untuk dapur industri dan ruang produksi.',
+    shortDesc: 'Saluran udara exhaust lurus (bulat atau persegi panjang), elbow, dan reducer ducting presisi dengan sambungan flange baut.',
     geometry: 'duct-channel',
+    defaultVariant: 'round-straight',
+    variants: [
+      { id: 'round-straight', label: 'Pipa Lurus Bulat / Silinder (Diameter Ø = L)', consultationOnly: false },
+      { id: 'rect-straight', label: 'Saluran Lurus Persegi Panjang (Penampang L × T)', consultationOnly: false },
+      { id: 'elbow', label: 'Elbow / Siku Ducting (Konsultasi Sudut & Radius)', consultationOnly: true },
+      { id: 'reducer', label: 'Reducer / Transisi Penampang (Konsultasi 2 Penampang)', consultationOnly: true },
+    ],
     defaultMaterial: 'ss201',
     allowedMaterials: ['ss304', 'ss201', 'mildSteel'],
     defaultFinish: 'satin',
     allowedFinishes: ['satin', 'hairline', 'powder-coat-charcoal', 'powder-coat-blue'],
     defaultThickness: 1.0,
+    allowedThicknesses: [1.0, 1.2, 1.5, 2.0],
     defaults: { length: 2000, width: 500, height: 400, qty: 8 },
     limits: {
       length: { min: 500, max: 3000 },
@@ -369,7 +406,6 @@ export const PRODUCTS = [
   },
 ];
 
-// 10 Fasilitas Workshop Nyata dari halaman /facilities CV. Mentari Pagi Engineering
 export const FACILITIES = [
   { code: '01', id: 'design-engineering', name: 'Design Engineering', stage: 'Rekayasa', desc: 'Pemodelan CAD 2D/3D, perhitungan toleransi material, dan nesting pemotongan pelat sebelum masuk lini produksi.' },
   { code: '02', id: 'laser-cutting', name: 'Laser Cutting', stage: 'Pemotongan', desc: 'Pemotongan pelat stainless steel dan mild steel presisi tinggi dengan tepi potong bersih siap tekuk.' },
@@ -385,4 +421,9 @@ export const FACILITIES = [
 
 export function getProductById(id) {
   return PRODUCTS.find((p) => p.id === id) || PRODUCTS[0];
+}
+
+export function getProductVariant(product, variantId) {
+  const list = product?.variants || [];
+  return list.find((v) => v.id === variantId) || list[0] || { id: 'default', label: product?.name || '', consultationOnly: false };
 }
