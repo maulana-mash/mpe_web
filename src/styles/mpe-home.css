@@ -133,16 +133,10 @@
   position: relative;
   padding-block: 1.5rem 3.5rem;
   border-bottom: 1px solid var(--border);
-  background:
+  background-color: #eef3f7;
+  background-image:
     radial-gradient(
       ellipse 72% 78% at 74% 38%,
-      #ffffff 0%,
-      #f2f5f8 48%,
-      #e2e8ee 100%
-    );
-  background:
-    radial-gradient(
-      ellipse 72% 78% var(--in-oklab) at 74% 38%,
       #ffffff 0%,
       #f2f5f8 48%,
       #e2e8ee 100%
@@ -807,9 +801,10 @@ section[id] {
   margin: 0;
   aspect-ratio: 4 / 3;
   border-radius: var(--radius-inner);
-  background:
+  background-color: var(--studio-surface);
+  background-image:
     radial-gradient(
-      ellipse 80% 72% var(--in-oklab) at 50% 44%,
+      ellipse 80% 72% at 50% 44%,
       #f7f9fb 0%,
       var(--studio-surface) 100%
     );

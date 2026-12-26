@@ -642,11 +642,13 @@ function bindConfiguratorEvents() {
   const setExpanded = (val) => {
     cfgState.expanded = val;
     vpCard?.classList.toggle('is-expanded', val);
+    document.body.classList.toggle('has-expanded-viewer', val);
     if (expandBtn) {
       expandBtn.setAttribute('aria-pressed', String(val));
       expandBtn.textContent = val ? 'Tutup Penuh' : 'Perbesar';
     }
-    viewer?.handleResize();
+    requestAnimationFrame(() => viewer?.handleResize());
+    if (!val) expandBtn?.focus();
   };
   expandBtn?.addEventListener('click', () => setExpanded(!cfgState.expanded));
   window.addEventListener('keydown', (e) => {
@@ -657,10 +659,57 @@ function bindConfiguratorEvents() {
     cfgState.touched = { lengthMm: true, widthMm: true, heightMm: true, qty: true };
     renderState({ announceErrors: true });
     const fb = document.getElementById('cfg-quote-feedback');
-    if (fb) {
-      fb.className = 'form-status is-success';
-      fb.textContent = 'Spesifikasi valid siap diteruskan ke alur penawaran resmi (diaktifkan penuh pada Fase F6).';
+    if (!fb) return;
+
+    const validation = buildValidatedSpec({
+      productId: cfgState.productId,
+      materialId: cfgState.materialId,
+      finishId: cfgState.finishId,
+      thicknessMm: cfgState.thicknessMm,
+      lengthMm: cfgState.lengthMm,
+      widthMm: cfgState.widthMm,
+      heightMm: cfgState.heightMm,
+      qty: cfgState.qty,
+    });
+
+    if (!validation.isValid) {
+      fb.className = 'form-status is-error';
+      fb.textContent = validation.outOfRange
+        ? 'Ukuran berada di luar batas standar. Gunakan tombol Konsultasi Khusus untuk penawaran ukuran custom ini.'
+        : 'Periksa kembali input dimensi atau jumlah unit yang ditandai merah sebelum meminta penawaran.';
+      return;
     }
+
+    const { spec } = validation;
+    const mat = MATERIALS[spec.materialId];
+    const fin = FINISHES[spec.finishId];
+    const summaryText = [
+      `Halo CV. Mentari Pagi Engineering, saya ingin meminta penawaran:`,
+      `- Produk: ${spec.productName}`,
+      `- Ukuran: ${spec.lengthMm} x ${spec.widthMm} x ${spec.heightMm} mm (pelat ${spec.thicknessMm} mm)`,
+      `- Material & Finishing: ${mat.shortName} · ${fin.shortName}`,
+      `- Jumlah: ${spec.qty} unit`,
+      cfgState.customerNote.trim() ? `- Catatan: ${cfgState.customerNote.trim()}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    const mailHref = `mailto:ahmadimp@yahoo.co.id?subject=${encodeURIComponent(`Permintaan Penawaran: ${spec.productName}`)}&body=${encodeURIComponent(summaryText)}`;
+    fb.className = 'form-status is-success';
+    fb.innerHTML = `
+      <div><strong>Ringkasan siap dikirim</strong> (${spec.productName} · ${spec.lengthMm} × ${spec.widthMm} × ${spec.heightMm} mm · ${spec.qty} unit).</div>
+      <div class="cta-row gap-top-xs">
+        <a href="https://wa.link/v4kyf3" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Lanjut ke WA Resmi</a>
+        <a href="${mailHref}" class="btn btn-ghost btn-sm">Kirim via Email</a>
+        <button type="button" id="cfg-copy-summary" class="btn btn-ghost btn-sm">Salin Spesifikasi</button>
+      </div>
+    `;
+    document.getElementById('cfg-copy-summary')?.addEventListener('click', () => {
+      navigator.clipboard?.writeText(summaryText).then(() => {
+        const cb = document.getElementById('cfg-copy-summary');
+        if (cb) cb.textContent = 'Tersalin!';
+      });
+    });
   });
 
   window.addEventListener('pagehide', () => {

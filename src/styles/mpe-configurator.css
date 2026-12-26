@@ -24,9 +24,10 @@
   position: relative;
   border-radius: var(--radius-outer);
   border: 1px solid var(--border);
-  background:
+  background-color: #eef3f7;
+  background-image:
     radial-gradient(
-      ellipse 78% 70% var(--in-oklab) at 52% 42%,
+      ellipse 78% 70% at 52% 42%,
       #ffffff 0%,
       #eef3f7 68%,
       #dfe7ee 100%
@@ -35,18 +36,46 @@
   overflow: hidden;
 }
 
+.cfg-stage-column:has(.cfg-viewport-card.is-expanded) {
+  position: static;
+  z-index: auto;
+}
+
+body.has-expanded-viewer {
+  overflow: hidden;
+}
+
 .cfg-viewport-card.is-expanded {
   position: fixed;
   inset: 16px;
-  z-index: 120;
+  z-index: 2000;
   display: flex;
   flex-direction: column;
+  background-color: #eef3f7;
+  background-image:
+    radial-gradient(
+      ellipse 78% 70% at 52% 42%,
+      #ffffff 0%,
+      #eef3f7 68%,
+      #dfe7ee 100%
+    );
+  box-shadow:
+    0 0 0 100vmax rgba(15, 30, 42, 0.62),
+    0 24px 64px rgba(15, 30, 42, 0.34);
+  border-color: var(--primary);
 }
 
-.cfg-viewport-card.is-expanded .cfg-viewer-3d {
+.cfg-viewport-card.is-expanded .cfg-viewer-3d,
+.cfg-viewport-card.is-expanded .cfg-blueprint-2d {
   flex: 1;
+  width: 100%;
   height: auto;
-  min-block-size: 65vh;
+  min-block-size: 0;
+}
+
+.cfg-viewport-card.is-expanded .cfg-blueprint-2d svg {
+  max-width: min(100%, 1080px);
+  max-height: 100%;
 }
 
 .cfg-viewer-3d {

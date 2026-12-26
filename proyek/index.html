@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Proyek Fabrikasi | CV. Mentari Pagi Engineering</title>
-  <meta name="description" content="Halaman dokumentasi proyek nyata CV. Mentari Pagi Engineering di Waru, Sidoarjo. Filter berdasarkan sektor industri atau minta portofolio resmi melalui sales." />
+  <meta name="description" content="Galeri 20 foto asli proyek fabrikasi baja dan stainless steel CV. Mentari Pagi Engineering di Waru, Sidoarjo lintas dapur komersial, tembakau, mesin custom, dan ducting." />
   <link rel="canonical" data-canonical-path="/proyek/" href="/proyek/" />
   <link rel="stylesheet" href="/src/styles/main.css" />
   <link rel="stylesheet" href="/src/styles/mpe-home.css" />
@@ -28,33 +28,43 @@
       <div class="container">
         <nav class="breadcrumb-nav" aria-label="Breadcrumb"><a href="/">Beranda</a><span>/</span><span>Proyek</span></nav>
         <h1>Dokumentasi Proyek CV. Mentari Pagi Engineering</h1>
-        <p>Filter sektor industri untuk meninjau cakupan pekerjaan MPE. Foto arsip hanya akan ditayangkan setelah verifikasi hak pakai dan penyalinan aset lokal selesai.</p>
+        <p>20 foto asli unit hasil fabrikasi dari arsip situs resmi mentaripagiengineering.com. Pilih sektor industri untuk menyaring dokumentasi, lalu klik foto untuk memperbesar.</p>
       </div>
     </section>
 
     <section class="section-block">
       <div class="container">
         <div id="project-sector-filters" class="mpe-filter-tabs" role="group" aria-label="Filter sektor proyek">
-          <button type="button" class="mpe-filter-tab" data-sector-filter="all" aria-pressed="true">Semua Sektor</button>
-          <button type="button" class="mpe-filter-tab" data-sector-filter="kitchen" aria-pressed="false">Dapur Komersial</button>
-          <button type="button" class="mpe-filter-tab" data-sector-filter="tobacco" aria-pressed="false">Tembakau & Agro</button>
-          <button type="button" class="mpe-filter-tab" data-sector-filter="machine" aria-pressed="false">Mesin Custom</button>
-          <button type="button" class="mpe-filter-tab" data-sector-filter="public" aria-pressed="false">Fasilitas Publik</button>
+          <button type="button" class="mpe-filter-tab" data-sector-filter="all" aria-pressed="true">Semua Sektor (20)</button>
+          <button type="button" class="mpe-filter-tab" data-sector-filter="kitchen" aria-pressed="false">Dapur & Ducting (7)</button>
+          <button type="button" class="mpe-filter-tab" data-sector-filter="tobacco" aria-pressed="false">Tembakau & Blade (7)</button>
+          <button type="button" class="mpe-filter-tab" data-sector-filter="machine" aria-pressed="false">Mesin Custom (3)</button>
+          <button type="button" class="mpe-filter-tab" data-sector-filter="public" aria-pressed="false">Drinking Outlet (3)</button>
         </div>
 
-        <div class="honest-empty-card">
-          <h2>Arsip Foto Proyek Lokal Sedang Diverifikasi</h2>
-          <p id="project-sector-note" aria-live="polite">Menampilkan status verifikasi seluruh 4 sektor pekerjaan nyata MPE (Dapur Komersial, Tembakau, Mesin Custom, dan Fasilitas Publik).</p>
-          <p>Kami tidak menampilkan foto stok atau testimoni buatan. Hubungi tim sales MPE untuk menerima dokumentasi proyek yang sesuai dengan kebutuhan pabrik atau dapur Anda.</p>
-          <div class="cta-row">
-            <a href="/kontak/" class="btn btn-hero-primary">Minta Referensi Proyek</a>
-            <a href="/tentang-kami/#mitra" class="btn btn-ghost">Lihat 8 Mitra & Klien</a>
-            <a href="https://wa.link/v4kyf3" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">Konsultasi WA</a>
-          </div>
+        <p id="project-sector-note" class="text-body-muted" aria-live="polite">Menampilkan seluruh 20 dokumentasi foto asli hasil pekerjaan CV. Mentari Pagi Engineering.</p>
+        <div id="projects-gallery-grid" class="projects-gallery-grid" aria-label="Galeri foto proyek asli MPE"></div>
+
+        <div class="section-more-row">
+          <a href="/tentang-kami/#mitra" class="btn btn-ghost">Lihat 8 Mitra & Klien</a>
+          <a href="https://wa.link/v4kyf3" target="_blank" rel="noopener noreferrer" class="btn btn-hero-primary">Konsultasi Proyek via WA</a>
         </div>
       </div>
     </section>
   </main>
+
+  <dialog id="project-lightbox" class="project-lightbox" aria-label="Pratinjau foto proyek">
+    <div class="project-lightbox-body">
+      <img id="project-lightbox-img" class="project-lightbox-img" alt="" />
+      <div class="project-lightbox-bar">
+        <div>
+          <strong id="project-lightbox-title"></strong>
+          <div id="project-lightbox-sector" class="mono"></div>
+        </div>
+        <button type="button" id="project-lightbox-close" class="btn btn-primary btn-sm">Tutup</button>
+      </div>
+    </div>
+  </dialog>
 
   <footer class="site-footer"><div class="container"><div class="footer-bottom"><span>© 2026 CV. Mentari Pagi Engineering · Waru, Sidoarjo</span><span><a href="/">Beranda</a> · <a href="/products/">Produk</a> · <a href="/kontak/">Kontak</a></span></div></div></footer>
   <script type="module" src="/src/pages/projects.js"></script>
